@@ -5,14 +5,14 @@ import type { Dict } from '../i18n';
 import type { Parameter } from '../lib/types';
 
 const BASE = 'https://api.mdcdev.me';
+const FORMATS = { JSON: 'application/json', XML: 'application/xml', YAML: 'application/yaml', text: 'text/plain' } as const;
 
 interface Result { status: number; ms: number; headers: [string, string][]; body: string; contentType: string; }
 
-export function TryIt({ path, sample, params, admin, dict }: {
+export function TryIt({ path, sample, params, dict }: {
   path: string;
   sample?: string;
   params: Parameter[];
-  admin: boolean;
   dict: Dict;
   lang: string;
 }) {
@@ -34,6 +34,7 @@ export function TryIt({ path, sample, params, admin, dict }: {
   }, [path, sample, params]);
 
   const [vals, setVals] = useState(initial);
+  const [format, setFormat] = useState<keyof typeof FORMATS>('JSON');
   const missing = params.filter((p) => p.in === 'path' && p.required !== false && !(vals[p.name] ?? '').trim());
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Result | null>(null);
@@ -51,7 +52,7 @@ export function TryIt({ path, sample, params, admin, dict }: {
     const qs = query.toString();
     const t0 = performance.now();
     try {
-      const r = await fetch(`${BASE}${url}${qs ? `?${qs}` : ''}`, { headers: { Accept: 'application/json' } });
+      const r = await fetch(`${BASE}${url}${qs ? `?${qs}` : ''}`, { headers: { Accept: FORMATS[format] } });
       const ms = Math.round(performance.now() - t0);
       const ct = r.headers.get('content-type') ?? '';
       const headers: [string, string][] = ['ratelimit-limit', 'ratelimit-remaining', 'ratelimit-reset', 'retry-after']
@@ -64,19 +65,16 @@ export function TryIt({ path, sample, params, admin, dict }: {
     setBusy(false);
   };
 
-  if (admin) {
-    return (
-      <div className="side-block">
-        <div className="side-title">{dict.tryIt}</div>
-        <div className="try-result note">{dict.tryDisabled}</div>
-      </div>
-    );
-  }
-
   return (
     <div className="side-block tryit">
       <div className="side-title">{dict.tryIt}</div>
       <div style={{ padding: '0.6rem 0.8rem' }}>
+        <div className="fmt-row">
+          {(Object.keys(FORMATS) as (keyof typeof FORMATS)[]).map((f) => (
+            <button key={f} type="button" className={`fmt-btn${format === f ? ' active' : ''}`}
+              onClick={() => setFormat(f)}>{f}</button>
+          ))}
+        </div>
         {params.map((p) => (
           <div key={`${p.in}-${p.name}`}>
             <label htmlFor={`t-${p.name}`}>{p.name} ({p.in})</label>

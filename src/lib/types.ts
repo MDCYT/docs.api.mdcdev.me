@@ -2,12 +2,12 @@ export interface OpenApiSpec {
   openapi: string;
   'x-lang': string;
   'x-error-codes': { code: number; status: number; message: string }[];
+  'x-response-formats'?: { name: string; mediaTypes: string[]; default?: boolean }[];
   info: { title: string; version: string; description: string };
   servers: { url: string }[];
   tags: Tag[];
   components: {
     schemas: Record<string, unknown>;
-    securitySchemes: Record<string, unknown>;
   };
   paths: Record<string, PathItem>;
 }
@@ -28,7 +28,6 @@ export interface Operation {
   summary: string;
   description: string;
   deprecated?: boolean;
-  security?: Record<string, string[]>[];
   parameters?: Parameter[];
   responses: Record<string, ApiResponse>;
   'x-sample'?: { path: string };

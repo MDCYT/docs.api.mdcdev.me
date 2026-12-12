@@ -5,6 +5,7 @@ import type { Dict } from '../i18n';
 import type { Parameter } from '../lib/types';
 
 const BASE = 'https://api.mdcdev.me';
+const FORMATS = { JSON: 'application/json', XML: 'application/xml', YAML: 'application/yaml', text: 'text/plain' } as const;
 
 function fillPath(path: string, sample: string | undefined, params: Parameter[]): string {
   let p = sample ?? path;
@@ -25,12 +26,15 @@ export function RequestTabs({ method, path, sample, params, dict }: {
   dict: Dict;
 }) {
   const [tab, setTab] = useState<'curl' | 'js' | 'py'>('curl');
+  const [format, setFormat] = useState<keyof typeof FORMATS>('JSON');
+  const accept = FORMATS[format];
   const url = `${BASE}${fillPath(path, sample, params)}`;
   const m = method.toUpperCase();
+  const read = format === 'JSON' ? 'res.json()' : 'res.text()';
   const snippets = {
-    curl: `curl ${m === 'GET' ? '' : `-X ${m} `}-H "Accept: application/json" \\\n  "${url}"`,
-    js: `const res = await fetch("${url}", {\n  method: "${m}",\n  headers: { Accept: "application/json" },\n});\nconst data = await res.json();`,
-    py: `import requests\n\nres = requests.${method}("${url}", headers={"Accept": "application/json"})\ndata = res.json()`,
+    curl: `curl ${m === 'GET' ? '' : `-X ${m} `}-H "Accept: ${accept}" \\\n  "${url}"`,
+    js: `const res = await fetch("${url}", {\n  method: "${m}",\n  headers: { Accept: "${accept}" },\n});\nconst data = await ${read};`,
+    py: `import requests\n\nres = requests.${method}("${url}", headers={"Accept": "${accept}"})\ndata = ${format === 'JSON' ? 'res.json()' : 'res.text'}`,
   };
   return (
     <div className="side-block">
@@ -40,6 +44,12 @@ export function RequestTabs({ method, path, sample, params, dict }: {
             className={`tab-btn${tab === t ? ' active' : ''}`} onClick={() => setTab(t)}>
             {t === 'curl' ? 'cURL' : t === 'js' ? 'fetch' : 'python'}
           </button>
+        ))}
+      </div>
+      <div className="fmt-row">
+        {(Object.keys(FORMATS) as (keyof typeof FORMATS)[]).map((f) => (
+          <button key={f} type="button" className={`fmt-btn${format === f ? ' active' : ''}`}
+            onClick={() => setFormat(f)}>{f}</button>
         ))}
       </div>
       <pre><code>{snippets[tab]}</code></pre>

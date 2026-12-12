@@ -16,6 +16,8 @@ const isSpec = (v: unknown): v is OpenApiSpec =>
   && !!(v as OpenApiSpec).paths && typeof (v as OpenApiSpec).paths === 'object';
 
 export async function getSpec(lang: Lang): Promise<OpenApiSpec> {
+  // SPEC_SOURCE=snapshot previews spec changes before the API is deployed
+  if (process.env.SPEC_SOURCE === 'snapshot') return SNAPSHOTS[lang];
   try {
     const res = await fetch(`${BASE_URL}/openapi.json?lang=${lang}`, {
       next: { revalidate: 3600 },
@@ -74,9 +76,6 @@ export function responseExample(op: Operation): unknown {
   return r?.content?.['application/json']?.example;
 }
 
-export function isAdmin(op: Operation): boolean {
-  return Array.isArray(op.security) && op.security.length > 0;
-}
 
 /** Slug groups for the sidebar, in display order. */
 export const NAV_GROUPS: { label: string; slugs: string[] }[] = [

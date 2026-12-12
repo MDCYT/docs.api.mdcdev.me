@@ -42,7 +42,24 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <h2>{dict.baseUrl}</h2>
       <p><code>{BASE_URL}</code></p>
       <h3>{dict.formats}</h3>
-      <p className="desc">{dict.formatsText}</p>
+      <div className="tbl-scroll">
+        <table>
+          <thead>
+            <tr><th>{dict.format}</th><th>{dict.acceptValues}</th><th>{dict.default}</th></tr>
+          </thead>
+          <tbody>
+            {(spec['x-response-formats'] ?? []).map((f) => (
+              <tr key={f.name}>
+                <td className="mono">{f.name}</td>
+                <td className="mono desc">{f.mediaTypes.join(', ')}</td>
+                <td>{f.default ? dict.default : ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <pre><code>{`curl -H "Accept: application/yaml" ${BASE_URL}/v2/peru/feriados/next`}</code></pre>
+      <p className="note">{dict.formatsNote}</p>
       <h3>{dict.limits}</h3>
       <p className="desc">{dict.limitsText}</p>
       <h3>{dict.errors}</h3>

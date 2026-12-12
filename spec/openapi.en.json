@@ -1,6 +1,48 @@
 {
   "openapi": "3.1.0",
   "x-lang": "en",
+  "x-response-formats": [
+    {
+      "name": "JSON",
+      "mediaTypes": [
+        "application/json",
+        "text/json",
+        "text/x-json",
+        "text/javascript"
+      ],
+      "default": true
+    },
+    {
+      "name": "XML",
+      "mediaTypes": [
+        "application/xml",
+        "text/xml",
+        "application/x-xml",
+        "text/x-xml",
+        "text/xsl",
+        "text/xsl+xml"
+      ]
+    },
+    {
+      "name": "YAML",
+      "mediaTypes": [
+        "application/yaml",
+        "text/yaml",
+        "application/x-yaml",
+        "application/x-yml",
+        "text/x-yaml",
+        "text/x-yml",
+        "text/yml"
+      ]
+    },
+    {
+      "name": "Plain text",
+      "mediaTypes": [
+        "text/plain",
+        "text/*"
+      ]
+    }
+  ],
   "x-error-codes": [
     {
       "code": 400,
@@ -181,7 +223,7 @@
   "info": {
     "title": "MDCDEV API",
     "version": "2.0.0-beta",
-    "description": "Public REST API exposing scraped/proxied data for Discord, GitHub, Twitter/X, Toyhouse, Peru public institutions (IGP, INDECI, Bomberos, INEI, SENAMHI, BCRP, SUNAT), PeruServer Trucky and an avatar generator.\n\n**Base URL:** `https://api.mdcdev.me`\n\n**Rate limits:** 50 requests per 15 minutes per route per IP by default, unless the route states otherwise (a few routes use custom limits). Exceeding the limit returns HTTP 429 with code 10001.\n\n**API key:** the `x-api-key` header bypasses rate limits and unlocks admin routes (marked with a security requirement).\n\n**Response formats:** JSON by default. Send `Accept: application/xml` for XML output.\n\n**Errors:** `{ \"message\": string, \"code\": number }`. HTTP status codes double as error codes; domain errors use custom codes (10001 rate limit, 11001 Discord user not found, 11004 no banner, 12001 invalid invite code, 12002 invite not found, 13001 guild not found, 14001 application not found, 15001 Twitter user not found, 15003 tweets fetch error, 16001 GitHub user not found, 17001 tweet not found, 18001 repository not found)."
+    "description": "Public REST API that aggregates public data for Discord, GitHub, Twitter/X, Toyhouse, Peru public institutions (IGP, INDECI, Bomberos, INEI, SENAMHI, BCRP, SUNAT), PeruServer Trucky and an avatar generator.\n\n**Base URL:** `https://api.mdcdev.me`\n\n**Rate limits:** 50 requests per 15 minutes per route per IP by default, unless the route states otherwise. Exceeding the limit returns HTTP 429 with code 10001.\n\n**Response formats:** pick with the `Accept` header — JSON by default (`application/json`, `text/json`), XML (`application/xml`, `text/xml` and friends), YAML (`application/yaml`, `text/yaml` and friends), or plain text (`text/plain`). Comma-separated Accept lists fall through to the first supported type. Easter eggs: `text/miau` and `country/peru`. Image and redirect endpoints are not affected.\n\n**Errors:** `{ \"message\": string, \"code\": number }` — HTTP status codes double as error codes; domain errors use custom codes listed in `x-error-codes`."
   },
   "servers": [
     {
@@ -223,7 +265,7 @@
       "name": "Toyhouse",
       "x-slug": "toyhouse",
       "x-displayName": "Toyhouse",
-      "description": "Public Toyhouse data scraped from user and character pages. Requires a server-side session cookie."
+      "description": "Public Toyhouse data aggregated from user and character pages."
     },
     {
       "name": "Avatar generator",
@@ -305,14 +347,6 @@
     }
   ],
   "components": {
-    "securitySchemes": {
-      "ApiKey": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "x-api-key",
-        "description": "Admin API key. Bypasses rate limits and unlocks admin routes."
-      }
-    },
     "schemas": {
       "Error": {
         "type": "object",
@@ -572,7 +606,7 @@
                   "endpoints": {
                     "GET /users/:username": "Obtiene información de un usuario",
                     "GET /users/:username/repos": "Repositorios del usuario (paginado: ?type&sort&direction&page&per_page)",
-                    "GET /users/:username/contributions": "Calendario de contribuciones (requiere GITHUB_TOKEN, ?year=YYYY)",
+                    "GET /users/:username/contributions": "Calendario de contribuciones (?year=YYYY)",
                     "GET /repositories/:username/:repository": "Obtiene información de un repositorio",
                     "GET /repositories/:username/:repository/releases": "Releases (paginado); /releases/latest para la última",
                     "GET /repositories/:username/:repository/commits": "Commits (paginado, ?sha=rama)",
@@ -769,7 +803,6 @@
                 "example": {
                   "message": "Modulo Trucky de PeruServer",
                   "modules": {
-                    "/webhook": "Webhook interno para registrar trabajos de Trucky",
                     "/live-jobs": "Trabajos en vivo y datos geograficos cacheados",
                     "/top-km": "Top de kilometros por empresa acumulado",
                     "/top-km/monthly": "Top mensual de kilometros por empresa",
@@ -1262,7 +1295,7 @@
             }
           },
           "502": {
-            "description": "Upstream error.",
+            "description": "Data source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1294,69 +1327,6 @@
                   "type": "object"
                 },
                 "example": [
-                  {
-                    "buckets": [
-                      0,
-                      1
-                    ],
-                    "creationDate": 1662583385,
-                    "defaultConfig": {
-                      "enabled": false
-                    },
-                    "description": [
-                      "Control",
-                      "Treatment 1: Enable onboarding prompts"
-                    ],
-                    "hash": 1804122827,
-                    "id": "2022-09_guild_onboarding_admin_only",
-                    "rollout": {
-                      "overrides": [],
-                      "overridesFormatted": [
-                        {
-                          "filters": [
-                            {
-                              "features": [
-                                "GUILD_ONBOARDING_ADMIN_ONLY"
-                              ],
-                              "type": "feature"
-                            }
-                          ],
-                          "position": [
-                            {
-                              "bucket": 1,
-                              "rollouts": [
-                                {
-                                  "end": 10000,
-                                  "start": 0
-                                }
-                              ],
-                              "treatment": "Treatment 1: Enable onboarding prompts"
-                            }
-                          ]
-                        }
-                      ],
-                      "populations": [
-                        {
-                          "filters": [],
-                          "position": [
-                            {
-                              "bucket": -1,
-                              "rollouts": [
-                                {
-                                  "end": 10000,
-                                  "start": 0
-                                }
-                              ],
-                              "treatment": "None"
-                            }
-                          ]
-                        }
-                      ],
-                      "revision": 0
-                    },
-                    "title": "Guild Onboarding Admin only",
-                    "type": "guild"
-                  },
                   {
                     "buckets": [
                       0,
@@ -1520,7 +1490,7 @@
             }
           },
           "502": {
-            "description": "Upstream error.",
+            "description": "Data source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1761,7 +1731,7 @@
             }
           },
           "502": {
-            "description": "Upstream error.",
+            "description": "Data source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2739,7 +2709,7 @@
           "Discord"
         ],
         "summary": "User presence (Lanyard)",
-        "description": "Returns live presence via api.lanyard.rest: status, active platforms, custom status, activities, Spotify, kv. Cached 15 s. Rate limit 60 req/min. The user must be monitored by Lanyard (member of the Lanyard Discord server).",
+        "description": "Returns live presence via api.lanyard.rest: status, active platforms, custom status, activities, Spotify, kv. Data is refreshed at most every 15 s. Rate limit 60 req/min. The user must be monitored by Lanyard (member of the Lanyard Discord server).",
         "parameters": [
           {
             "name": "id",
@@ -2809,7 +2779,7 @@
             }
           },
           "502": {
-            "description": "Lanyard upstream error.",
+            "description": "Lanyard data source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3451,7 +3421,7 @@
             }
           },
           "502": {
-            "description": "Upstream error.",
+            "description": "Data source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3484,69 +3454,6 @@
                   "type": "object"
                 },
                 "example": [
-                  {
-                    "id": "2022-09_guild_onboarding_admin_only",
-                    "defaultConfig": {
-                      "enabled": false
-                    },
-                    "rollout": {
-                      "revision": 0,
-                      "populations": [
-                        {
-                          "position": [
-                            {
-                              "treatment": "None",
-                              "bucket": -1,
-                              "rollouts": [
-                                {
-                                  "start": 0,
-                                  "end": 10000
-                                }
-                              ]
-                            }
-                          ],
-                          "filters": []
-                        }
-                      ],
-                      "overrides": [],
-                      "overrides_formatted": [
-                        {
-                          "position": [
-                            {
-                              "treatment": "Treatment 1: Enable onboarding prompts",
-                              "bucket": 1,
-                              "rollouts": [
-                                {
-                                  "start": 0,
-                                  "end": 10000
-                                }
-                              ]
-                            }
-                          ],
-                          "filters": [
-                            {
-                              "type": "feature",
-                              "features": [
-                                "GUILD_ONBOARDING_ADMIN_ONLY"
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    "hash": 1804122827,
-                    "creationDate": 1662583385,
-                    "type": "guild",
-                    "title": "Guild Onboarding Admin only",
-                    "description": [
-                      "Control",
-                      "Treatment 1: Enable onboarding prompts"
-                    ],
-                    "buckets": [
-                      0,
-                      1
-                    ]
-                  },
                   {
                     "id": "2022-08_community_onboarding",
                     "defaultConfig": {
@@ -3710,7 +3617,7 @@
             }
           },
           "502": {
-            "description": "Upstream error.",
+            "description": "Data source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3952,7 +3859,7 @@
             }
           },
           "502": {
-            "description": "Upstream error.",
+            "description": "Data source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5021,7 +4928,7 @@
           "GitHub"
         ],
         "summary": "User profile",
-        "description": "Returns an enriched GitHub user profile (betterGithubProfileData mapping). Cached.",
+        "description": "Returns an enriched GitHub user profile. Data is refreshed periodically.",
         "parameters": [
           {
             "name": "username",
@@ -5157,7 +5064,7 @@
           "GitHub"
         ],
         "summary": "User followers",
-        "description": "Returns { users: [...] } with each follower enriched to a full profile. Cached.",
+        "description": "Returns { users: [...] } with each follower enriched to a full profile. Data is refreshed periodically.",
         "parameters": [
           {
             "name": "username",
@@ -5298,7 +5205,7 @@
           "GitHub"
         ],
         "summary": "User following",
-        "description": "Returns { users: [...] } of accounts the user follows, enriched to full profiles. Cached.",
+        "description": "Returns { users: [...] } of accounts the user follows, enriched to full profiles. Data is refreshed periodically.",
         "parameters": [
           {
             "name": "username",
@@ -5439,7 +5346,7 @@
           "GitHub"
         ],
         "summary": "User repositories (paginated)",
-        "description": "Returns { username, page, perPage, repositories: [...] } mapped with betterGithubRepositoriesData. Cached 1 h.",
+        "description": "Returns { username, page, perPage, repositories: [...] }. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -5986,7 +5893,7 @@
           "GitHub"
         ],
         "summary": "Contribution calendar",
-        "description": "Returns { username, year, total, days: [{ date, count, level, color }] } via the GitHub GraphQL API. Requires GITHUB_TOKEN. Cached 1 h.",
+        "description": "Returns { username, year, total, days: [{ date, count, level, color }] } via the GitHub GraphQL API. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -6075,7 +5982,7 @@
             }
           },
           "503": {
-            "description": "GITHUB_TOKEN not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6097,7 +6004,7 @@
           "GitHub"
         ],
         "summary": "User gists",
-        "description": "Returns { gists: [...] } with simplified gist objects. Cached.",
+        "description": "Returns { gists: [...] } with simplified gist objects. Data is refreshed periodically.",
         "parameters": [
           {
             "name": "username",
@@ -6268,7 +6175,7 @@
           "GitHub"
         ],
         "summary": "User public events",
-        "description": "Returns { events: [...] } of public activity. Cached.",
+        "description": "Returns { events: [...] } of public activity. Data is refreshed periodically.",
         "parameters": [
           {
             "name": "username",
@@ -6529,7 +6436,7 @@
           "GitHub"
         ],
         "summary": "User organizations",
-        "description": "Returns { username, organizations: [{ id, login, avatarUrl, description, url }] }. Cached 6 h.",
+        "description": "Returns { username, organizations: [{ id, login, avatarUrl, description, url }] }. Data is refreshed at most every 6 h.",
         "parameters": [
           {
             "name": "username",
@@ -6643,7 +6550,7 @@
           "GitHub"
         ],
         "summary": "User organizations (alias)",
-        "description": "Legacy regex route; canonical form of GET /v2/github/users/{username}/orgs. Returns enriched organizations { organizations: [...] }. Cached 6 h.",
+        "description": "Legacy regex route; canonical form of GET /v2/github/users/{username}/orgs. Returns enriched organizations { organizations: [...] }. Data is refreshed at most every 6 h.",
         "parameters": [
           {
             "name": "username",
@@ -6757,7 +6664,7 @@
           "GitHub"
         ],
         "summary": "User starred repositories",
-        "description": "Returns { repositories: [...] } the user starred. Cached.",
+        "description": "Returns { repositories: [...] } the user starred. Data is refreshed periodically.",
         "parameters": [
           {
             "name": "username",
@@ -6998,7 +6905,7 @@
           "GitHub"
         ],
         "summary": "User watched repositories",
-        "description": "Returns { repositories: [...] } the user watches. Cached.",
+        "description": "Returns { repositories: [...] } the user watches. Data is refreshed periodically.",
         "parameters": [
           {
             "name": "username",
@@ -7072,7 +6979,7 @@
           "GitHub"
         ],
         "summary": "Repository details",
-        "description": "Returns mapped repository data (betterGithubRepositoriesData). Cached.",
+        "description": "Returnsthe mapped repository data. Data is refreshed periodically.",
         "parameters": [
           {
             "name": "username",
@@ -7656,7 +7563,7 @@
           "GitHub"
         ],
         "summary": "Latest release",
-        "description": "Returns the latest non-prerelease release { id, tagName, name, body, draft, prerelease, createdAt, publishedAt, url, author, assets }. 404 if the repo only has prereleases or none. Cached 1 h.",
+        "description": "Returns the latest non-prerelease release { id, tagName, name, body, draft, prerelease, createdAt, publishedAt, url, author, assets }. 404 if the repo only has prereleases or none. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -7737,7 +7644,7 @@
           "GitHub"
         ],
         "summary": "Releases (paginated)",
-        "description": "Returns { releases: [...] } with the full release shape including assets and author. Cached 1 h.",
+        "description": "Returns { releases: [...] } with the full release shape including assets and author. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -7854,7 +7761,7 @@
           "GitHub"
         ],
         "summary": "Commits (paginated)",
-        "description": "Returns { commits: [{ sha, message, url, date, author: { name, login, avatarUrl } }] } — author emails are never included. Cached 1 h.",
+        "description": "Returns { commits: [{ sha, message, url, date, author: { name, login, avatarUrl } }] } — author emails are never included. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -7982,7 +7889,7 @@
           "GitHub"
         ],
         "summary": "Issues (paginated)",
-        "description": "Returns { issues: [...] } — pull requests are excluded. Cached 1 h.",
+        "description": "Returns { issues: [...] } — pull requests are excluded. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -8081,7 +7988,7 @@
           "GitHub"
         ],
         "summary": "Pull requests (paginated)",
-        "description": "Returns { pulls: [...] } with head/base refs and merged flag. Cached 1 h.",
+        "description": "Returns { pulls: [...] } with head/base refs and merged flag. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -8235,7 +8142,7 @@
           "GitHub"
         ],
         "summary": "Repository README",
-        "description": "Returns { name, path, url, downloadUrl, content } with the base64-decoded README text. Cached 1 h.",
+        "description": "Returns { name, path, url, downloadUrl, content } with the base64-decoded README text. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -8425,7 +8332,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8481,7 +8388,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8534,7 +8441,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9588,7 +9495,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10838,7 +10745,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10898,7 +10805,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11174,7 +11081,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11449,7 +11356,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12358,7 +12265,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13222,7 +13129,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13281,7 +13188,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13579,7 +13486,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13601,7 +13508,7 @@
           "Twitter"
         ],
         "summary": "Tweet likes (unavailable)",
-        "description": "Always returns { users: [], message } — the upstream API does not expose tweet likes.",
+        "description": "Always returns { users: [], message } — the data source does not expose tweet likes.",
         "parameters": [
           {
             "name": "id",
@@ -13678,7 +13585,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13737,7 +13644,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13806,7 +13713,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13872,7 +13779,7 @@
             }
           },
           "502": {
-            "description": "Twitter upstream error (rate limit: code 10008, fetch error: 15003).",
+            "description": "Twitter data source error (rate limit: code 10008, fetch error: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13891,7 +13798,7 @@
           "Toyhouse"
         ],
         "summary": "User profile with characters, comments and latest bulletin",
-        "description": "User profile with characters, comments and latest bulletin. Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "User profile with characters, comments and latest bulletin. Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -13962,7 +13869,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13972,7 +13879,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13982,7 +13889,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14004,7 +13911,7 @@
           "Toyhouse"
         ],
         "summary": "User characters (paginated, with folders)",
-        "description": "User characters (paginated, with folders). Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "User characters (paginated, with folders). Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14109,7 +14016,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14119,7 +14026,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14129,7 +14036,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14151,7 +14058,7 @@
           "Toyhouse"
         ],
         "summary": "User favorite characters (paginated)",
-        "description": "User favorite characters (paginated). Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "User favorite characters (paginated). Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14229,7 +14136,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14239,7 +14146,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14249,7 +14156,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14271,7 +14178,7 @@
           "Toyhouse"
         ],
         "summary": "User stats (label/value pairs from the stats page)",
-        "description": "User stats (label/value pairs from the stats page). Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "User stats (label/value pairs from the stats page). Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14326,7 +14233,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14336,7 +14243,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14346,7 +14253,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14368,7 +14275,7 @@
           "Toyhouse"
         ],
         "summary": "User art gallery (paginated)",
-        "description": "User art gallery (paginated). Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "User art gallery (paginated). Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14480,7 +14387,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14490,7 +14397,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14500,7 +14407,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14522,7 +14429,7 @@
           "Toyhouse"
         ],
         "summary": "User worlds",
-        "description": "User worlds. Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "User worlds. Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14569,7 +14476,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14579,7 +14486,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14589,7 +14496,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14611,7 +14518,7 @@
           "Toyhouse"
         ],
         "summary": "User comments (paginated)",
-        "description": "User comments (paginated). Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "User comments (paginated). Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14664,7 +14571,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14674,7 +14581,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14684,7 +14591,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14706,7 +14613,7 @@
           "Toyhouse"
         ],
         "summary": "User bulletins (paginated)",
-        "description": "User bulletins (paginated). Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "User bulletins (paginated). Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14759,7 +14666,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14769,7 +14676,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14779,7 +14686,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14801,7 +14708,7 @@
           "Toyhouse"
         ],
         "summary": "Character profile",
-        "description": "Returns the character page: name, canonical URL, owner, creator, creation date, favorites, tags, stats, fields, profile content and gallery preview. Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "Returns the character page: name, canonical URL, owner, creator, creation date, favorites, tags, stats, fields, profile content and gallery preview. Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "id",
@@ -14953,7 +14860,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14963,7 +14870,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14973,7 +14880,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14995,7 +14902,7 @@
           "Toyhouse"
         ],
         "summary": "Character gallery (paginated)",
-        "description": "Returns { id, page, totalPages, images }. Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "Returns { id, page, totalPages, images }. Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "id",
@@ -15115,7 +15022,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15125,7 +15032,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15135,7 +15042,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15157,7 +15064,7 @@
           "Toyhouse"
         ],
         "summary": "Character comments (paginated)",
-        "description": "Returns { id, page, totalPages, comments }. Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).",
+        "description": "Returns { id, page, totalPages, comments }. Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).",
         "parameters": [
           {
             "name": "id",
@@ -15210,7 +15117,7 @@
             }
           },
           "404": {
-            "description": "Resource not found upstream.",
+            "description": "Resource not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15220,7 +15127,7 @@
             }
           },
           "502": {
-            "description": "Upstream error (private/unavailable page, Cloudflare, malformed HTML).",
+            "description": "Data source error (private or unavailable page).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15230,7 +15137,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES not configured.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15252,7 +15159,7 @@
           "Avatar generator"
         ],
         "summary": "Generate a PNG avatar",
-        "description": "Returns an image/png avatar with the given initials/text. Generated images are cached 30 days. Rate limit: 200 req / 15 min.",
+        "description": "Returns an image/png avatar with the given initials/text. Generated images are retained for 30 days. Rate limit: 200 req / 15 min.",
         "parameters": [
           {
             "name": "text",
@@ -15446,7 +15353,6 @@
                     "GET /earthquakes/:code": "Obtiene detalles de un sismo específico por código",
                     "GET /earthquakes/reference/:reference": "Obtiene sismos por referencia/región",
                     "GET /earthquakes/significant": "Obtiene sismos significativos (magnitud >= 4.0)",
-                    "POST /earthquakes/update": "Actualiza manualmente los sismos (emergencia)",
                     "GET /status": "Estado de las actualizaciones automáticas"
                   },
                   "parameters": {
@@ -15628,7 +15534,7 @@
           "Peru – Bomberos"
         ],
         "summary": "Firefighter incidents",
-        "description": "Returns incidents (default: last 24 hours). Data is scraped periodically from the CGBVP (Bomberos) incident feed into a local database; a background job refreshes it. Responses are DB snapshots, not live upstream data.",
+        "description": "Returns incidents (default: last 24 hours). Incident reports published by the CGBVP (Bomberos del Perú), refreshed periodically.",
         "parameters": [
           {
             "name": "rango",
@@ -15770,7 +15676,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15792,7 +15698,7 @@
           "Peru – Bomberos"
         ],
         "summary": "Incidents by district",
-        "description": "Returns incidents filtered by district name. Data is scraped periodically from the CGBVP (Bomberos) incident feed into a local database; a background job refreshes it. Responses are DB snapshots, not live upstream data.",
+        "description": "Returns incidents filtered by district name. Incident reports published by the CGBVP (Bomberos del Perú), refreshed periodically.",
         "parameters": [
           {
             "name": "distrito",
@@ -15913,7 +15819,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15935,7 +15841,7 @@
           "Peru – Bomberos"
         ],
         "summary": "Update status",
-        "description": "Returns the background-update status and proxy statistics.",
+        "description": "Returns the data refresh status.",
         "responses": {
           "200": {
             "description": "Status object.",
@@ -15985,7 +15891,7 @@
           "Peru – INDECI"
         ],
         "summary": "INDECI incidents",
-        "description": "Returns emergency incidents (default: last 24 hours). Data is fetched periodically from INDECI emergency feeds into a local database; responses are DB snapshots.",
+        "description": "Returns emergency incidents (default: last 24 hours). Emergency reports published by INDECI, refreshed periodically.",
         "parameters": [
           {
             "name": "rango",
@@ -16243,8 +16149,8 @@
               }
             }
           },
-          "500": {
-            "description": "Database unavailable.",
+          "503": {
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16266,7 +16172,7 @@
           "Peru – INDECI"
         ],
         "summary": "Incidents by district",
-        "description": "Returns incidents filtered by district name. Data is fetched periodically from INDECI emergency feeds into a local database; responses are DB snapshots.",
+        "description": "Returns incidents filtered by district name. Emergency reports published by INDECI, refreshed periodically.",
         "parameters": [
           {
             "name": "distrito",
@@ -16437,7 +16343,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16459,7 +16365,7 @@
           "Peru – INDECI"
         ],
         "summary": "Update status",
-        "description": "Returns the background-update status.",
+        "description": "Returns the data refresh status.",
         "responses": {
           "200": {
             "description": "Status object.",
@@ -16497,53 +16403,6 @@
         }
       }
     },
-    "/v2/peru/indeci/incidentes/deduplicate": {
-      "post": {
-        "operationId": "postPeruIndeciDeduplicate",
-        "tags": [
-          "Peru – INDECI"
-        ],
-        "summary": "Deduplicate incidents (admin)",
-        "description": "Admin: removes duplicate INDECI records from the database. Requires the x-api-key header.",
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Deduplication result.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key (code 10003).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Database unavailable.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v2/peru/igp/earthquakes": {
       "get": {
         "operationId": "getPeruIgpEarthquakes",
@@ -16551,7 +16410,7 @@
           "Peru – IGP"
         ],
         "summary": "Recent earthquakes",
-        "description": "Returns registered earthquakes (default: last 24 hours). Earthquakes are scraped from the IGP website into a local database by a background job; responses are DB snapshots.",
+        "description": "Returns registered earthquakes (default: last 24 hours). Earthquake data reported by the Instituto Geofísico del Perú (IGP), refreshed periodically.",
         "parameters": [
           {
             "name": "rango",
@@ -16659,8 +16518,8 @@
               }
             }
           },
-          "500": {
-            "description": "Database unavailable.",
+          "503": {
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16682,7 +16541,7 @@
           "Peru – IGP"
         ],
         "summary": "Latest earthquake",
-        "description": "Returns the most recent registered earthquake. Earthquakes are scraped from the IGP website into a local database by a background job; responses are DB snapshots.",
+        "description": "Returns the most recent registered earthquake. Earthquake data reported by the Instituto Geofísico del Perú (IGP), refreshed periodically.",
         "responses": {
           "200": {
             "description": "Latest earthquake.",
@@ -16741,7 +16600,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16763,7 +16622,7 @@
           "Peru – IGP"
         ],
         "summary": "Significant earthquakes",
-        "description": "Returns earthquakes with magnitude >= magnitud_minima in the last 24 h. Earthquakes are scraped from the IGP website into a local database by a background job; responses are DB snapshots.",
+        "description": "Returns earthquakes with magnitude >= magnitud_minima in the last 24 h. Earthquake data reported by the Instituto Geofísico del Perú (IGP), refreshed periodically.",
         "parameters": [
           {
             "name": "magnitud_minima",
@@ -16796,7 +16655,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16818,7 +16677,7 @@
           "Peru – IGP"
         ],
         "summary": "Earthquake by code",
-        "description": "Returns details of a specific earthquake by its code (e.g. 2026-0100). Earthquakes are scraped from the IGP website into a local database by a background job; responses are DB snapshots.",
+        "description": "Returns details of a specific earthquake by its code (e.g. 2026-0100). Earthquake data reported by the Instituto Geofísico del Perú (IGP), refreshed periodically.",
         "parameters": [
           {
             "name": "code",
@@ -16898,7 +16757,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16920,7 +16779,7 @@
           "Peru – IGP"
         ],
         "summary": "Earthquakes by reference",
-        "description": "Returns earthquakes near a reference/region name (default: last 72 h). Earthquakes are scraped from the IGP website into a local database by a background job; responses are DB snapshots.",
+        "description": "Returns earthquakes near a reference/region name (default: last 72 h). Earthquake data reported by the Instituto Geofísico del Perú (IGP), refreshed periodically.",
         "parameters": [
           {
             "name": "reference",
@@ -16964,7 +16823,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16979,53 +16838,6 @@
         }
       }
     },
-    "/v2/peru/igp/earthquakes/update": {
-      "post": {
-        "operationId": "postPeruIgpEarthquakesUpdate",
-        "tags": [
-          "Peru – IGP"
-        ],
-        "summary": "Force update (admin)",
-        "description": "Admin: triggers a manual refresh of earthquake data from the IGP. Requires the x-api-key header.",
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Update result.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key (code 10003).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Update failed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v2/peru/igp/status": {
       "get": {
         "operationId": "getPeruIgpStatus",
@@ -17033,7 +16845,7 @@
           "Peru – IGP"
         ],
         "summary": "Update status",
-        "description": "Returns the background-update status (last run, interval, errors).",
+        "description": "Returns the data refresh status (last run, interval, errors).",
         "responses": {
           "200": {
             "description": "Status object.",
@@ -17074,7 +16886,7 @@
           "Peru – INEI"
         ],
         "summary": "Crime points",
-        "description": "Returns crime points with pagination and filters. Data comes from a local database populated from INEI crime reports.",
+        "description": "Returns crime points with pagination and filters. Crime statistics published by INEI, refreshed periodically.",
         "parameters": [
           {
             "name": "limit",
@@ -17281,7 +17093,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17303,7 +17115,7 @@
           "Peru – INEI"
         ],
         "summary": "Crime statistics",
-        "description": "Returns aggregated counts (by type, department, etc.). Data comes from a local database populated from INEI crime reports.",
+        "description": "Returns aggregated counts (by type, department, etc.). Crime statistics published by INEI, refreshed periodically.",
         "responses": {
           "200": {
             "description": "Statistics object.",
@@ -17341,7 +17153,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17363,7 +17175,7 @@
           "Peru – INEI"
         ],
         "summary": "Crime types",
-        "description": "Returns the list of available crime types. Data comes from a local database populated from INEI crime reports.",
+        "description": "Returns the list of available crime types. Crime statistics published by INEI, refreshed periodically.",
         "responses": {
           "200": {
             "description": "Types list.",
@@ -17394,7 +17206,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17416,7 +17228,7 @@
           "Peru – INEI"
         ],
         "summary": "Heatmap data",
-        "description": "Returns lat/lon/intensity triples for heat maps. Data comes from a local database populated from INEI crime reports.",
+        "description": "Returns lat/lon/intensity triples for heat maps. Crime statistics published by INEI, refreshed periodically.",
         "parameters": [
           {
             "name": "dept_code",
@@ -17497,7 +17309,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17519,7 +17331,7 @@
           "Peru – INEI"
         ],
         "summary": "Crimes by location",
-        "description": "Returns crimes filtered by ubigeo codes. Data comes from a local database populated from INEI crime reports.",
+        "description": "Returns crimes filtered by ubigeo codes. Crime statistics published by INEI, refreshed periodically.",
         "parameters": [
           {
             "name": "dept_code",
@@ -17652,7 +17464,7 @@
             }
           },
           "500": {
-            "description": "Database unavailable.",
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17674,7 +17486,7 @@
           "Peru – Cameras"
         ],
         "summary": "Public camera list",
-        "description": "Returns the curated list of public traffic/security cameras in Peru with metadata (location, district, stream type). A background job refreshes the operational status.",
+        "description": "Returns the curated list of public traffic/security cameras in Peru with metadata (location, district, stream type). Operational status is refreshed periodically.",
         "responses": {
           "200": {
             "description": "Cameras list.",
@@ -17745,7 +17557,7 @@
         "tags": [
           "Peru – Cameras"
         ],
-        "summary": "Camera HLS stream proxy",
+        "summary": "Camera HLS stream",
         "description": "Proxies the camera HLS playlist (application/vnd.apple.mpegurl). The `{id}` is the numeric camera id from GET /v2/peru/cameras.",
         "parameters": [
           {
@@ -17781,7 +17593,7 @@
             }
           },
           "502": {
-            "description": "Upstream stream error.",
+            "description": "Stream source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17800,7 +17612,7 @@
           "Peru – BCRP"
         ],
         "summary": "USD exchange rate (SBS)",
-        "description": "Returns the bank-system USD exchange rate (compra/venta) from the official BCRP series PD04639PD/PD04640PD. Without query params, returns the latest date with both values from the last 15 days; with ?from&to, returns the daily rates in range. Cached 1 h.",
+        "description": "Returns the bank-system USD exchange rate (compra/venta) from the official BCRP series PD04639PD/PD04640PD. Without query params, returns the latest date with both values from the last 15 days; with ?from&to, returns the daily rates in range. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "from",
@@ -17851,7 +17663,7 @@
             }
           },
           "502": {
-            "description": "BCRP upstream error.",
+            "description": "BCRP data source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17873,7 +17685,7 @@
           "Peru – BCRP"
         ],
         "summary": "BCRP data series",
-        "description": "Returns a BCRPData series { code, title, name, data: [{ period, label, value }] } — periods normalized to ISO-ish (YYYY-MM-DD/YYYY-MM/YYYY-Qn/YYYY), `n.d.` values become null. Cached 1 h.",
+        "description": "Returns a BCRPData series { code, title, name, data: [{ period, label, value }] } — periods normalized to ISO-ish (YYYY-MM-DD/YYYY-MM/YYYY-Qn/YYYY), `n.d.` values become null. Data is refreshed at most every 1 h.",
         "parameters": [
           {
             "name": "code",
@@ -17958,7 +17770,7 @@
             }
           },
           "502": {
-            "description": "BCRP upstream error.",
+            "description": "BCRP data source error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18088,7 +17900,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "All departments",
-        "description": "Returns { departamentos: [{ code, name }] }. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts; generated by scripts/build-ubigeo.js from an MIT-licensed INEI/RENIEC equivalence dataset). No upstream calls.",
+        "description": "Returns { departamentos: [{ code, name }] }. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts), derived from an MIT-licensed INEI/RENIEC equivalence dataset.",
         "responses": {
           "200": {
             "description": "Departments list.",
@@ -18129,7 +17941,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "Provinces of a department",
-        "description": "Returns { departamento, provincias } for a 2-digit department code. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts; generated by scripts/build-ubigeo.js from an MIT-licensed INEI/RENIEC equivalence dataset). No upstream calls.",
+        "description": "Returns { departamento, provincias } for a 2-digit department code. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts), derived from an MIT-licensed INEI/RENIEC equivalence dataset.",
         "parameters": [
           {
             "name": "code",
@@ -18209,7 +18021,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "Districts of a province",
-        "description": "Returns { provincia, distritos } for a 4-digit province code. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts; generated by scripts/build-ubigeo.js from an MIT-licensed INEI/RENIEC equivalence dataset). No upstream calls.",
+        "description": "Returns { provincia, distritos } for a 4-digit province code. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts), derived from an MIT-licensed INEI/RENIEC equivalence dataset.",
         "parameters": [
           {
             "name": "code",
@@ -18293,7 +18105,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "Search by name",
-        "description": "Case/accent-insensitive substring search over all levels; returns { query, results: [{ code, name, type, path }] } with max 50 results. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts; generated by scripts/build-ubigeo.js from an MIT-licensed INEI/RENIEC equivalence dataset). No upstream calls.",
+        "description": "Case/accent-insensitive substring search over all levels; returns { query, results: [{ code, name, type, path }] } with max 50 results. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts), derived from an MIT-licensed INEI/RENIEC equivalence dataset.",
         "parameters": [
           {
             "name": "q",
@@ -18363,7 +18175,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "Entity by ubigeo code",
-        "description": "Resolves a 2/4/6-digit INEI code to its entity { code, name, type, departamento, provincia } including parents. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts; generated by scripts/build-ubigeo.js from an MIT-licensed INEI/RENIEC equivalence dataset). No upstream calls.",
+        "description": "Resolves a 2/4/6-digit INEI code to its entity { code, name, type, departamento, provincia } including parents. Bundled INEI ubigeo dataset (25 departments, 196 provinces, 1892 districts), derived from an MIT-licensed INEI/RENIEC equivalence dataset.",
         "parameters": [
           {
             "name": "code",
@@ -18433,7 +18245,7 @@
           "Peru – SENAMHI"
         ],
         "summary": "Active weather warnings",
-        "description": "Returns { avisos: [{ id, number, title, level, type, issuedAt, validFrom, validTo, departamentos, url }] } for vigente/emitido warnings (levels: amarillo/naranja/rojo/nivel 1). Scraped from senamhi.gob.pe server-rendered pages; cached 30 min.",
+        "description": "Returns { avisos: [{ id, number, title, level, type, issuedAt, validFrom, validTo, departamentos, url }] } for vigente/emitido warnings (levels: amarillo/naranja/rojo/nivel 1). Public weather warnings and forecasts published by SENAMHI (senamhi.gob.pe); data is refreshed at most every 30 min.",
         "responses": {
           "200": {
             "description": "Warnings list.",
@@ -18498,7 +18310,7 @@
             }
           },
           "502": {
-            "description": "SENAMHI upstream error or unparseable page.",
+            "description": "SENAMHI data temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18520,7 +18332,7 @@
           "Peru – SENAMHI"
         ],
         "summary": "Valid forecast departments",
-        "description": "Returns { departamentos: [{ slug, label, city }] } accepted by /pronostico/{departamento}. Scraped from senamhi.gob.pe server-rendered pages; cached 30 min.",
+        "description": "Returns { departamentos: [{ slug, label, city }] } accepted by /pronostico/{departamento}. Public weather warnings and forecasts published by SENAMHI (senamhi.gob.pe); data is refreshed at most every 30 min.",
         "responses": {
           "200": {
             "description": "Departments list.",
@@ -18564,7 +18376,7 @@
           "Peru – SENAMHI"
         ],
         "summary": "5-day forecast by department",
-        "description": "Returns { departamento, city, days: [{ date, label, min, max, description }] } for the department capital city (e.g. lima, cusco — Callao is included in lima). Scraped from senamhi.gob.pe server-rendered pages; cached 30 min.",
+        "description": "Returns { departamento, city, days: [{ date, label, min, max, description }] } for the department capital city (e.g. lima, cusco — Callao is included in lima). Public weather warnings and forecasts published by SENAMHI (senamhi.gob.pe); data is refreshed at most every 30 min.",
         "parameters": [
           {
             "name": "departamento",
@@ -18625,7 +18437,7 @@
             }
           },
           "502": {
-            "description": "SENAMHI upstream error or unparseable page.",
+            "description": "SENAMHI data temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18647,7 +18459,7 @@
           "SUNAT"
         ],
         "summary": "RUC lookup",
-        "description": "Returns taxpayer data for a Peruvian RUC scraped from the SUNAT registry. **Currently degraded:** SUNAT fronts its site with Cloudflare and the scraper is blocked, so this route usually responds 502.",
+        "description": "Returns taxpayer data for a Peruvian RUC from the SUNAT registry. This endpoint may be temporarily unavailable.",
         "parameters": [
           {
             "name": "ruc",
@@ -18689,8 +18501,8 @@
               }
             }
           },
-          "502": {
-            "description": "SUNAT blocked/unreachable (Cloudflare).",
+          "503": {
+            "description": "Service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18733,48 +18545,6 @@
         }
       }
     },
-    "/v2/peruserver/trucky/webhook": {
-      "post": {
-        "operationId": "postTruckyWebhook",
-        "tags": [
-          "PeruServer Trucky"
-        ],
-        "summary": "Job ingest webhook",
-        "description": "Receives Trucky job payloads. If TRUCKY_WEBHOOK_SECRET is configured, the `x-webhook-secret` header (or `?secret=`) must match.",
-        "responses": {
-          "200": {
-            "description": "Ingest result.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing/invalid webhook secret.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Storage error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v2/peruserver/trucky/live-jobs": {
       "get": {
         "operationId": "getTruckyLiveJobs",
@@ -18782,7 +18552,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Live jobs snapshot",
-        "description": "Returns { ok, jobs: [...] } of currently tracked live jobs. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Returns { ok, jobs: [...] } of currently tracked live jobs. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "responses": {
           "200": {
             "description": "Live jobs.",
@@ -18835,7 +18605,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Live jobs summary",
-        "description": "Aggregated stats over live jobs. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Aggregated stats over live jobs. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "responses": {
           "200": {
             "description": "Summary object.",
@@ -18873,7 +18643,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Live jobs (filtered)",
-        "description": "Live jobs with query filtering. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Live jobs with query filtering. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "responses": {
           "200": {
             "description": "Filtered jobs.",
@@ -18945,7 +18715,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Live jobs geo data",
-        "description": "Geographic data for live jobs; ?includePoints=false omits track points. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Geographic data for live jobs; ?includePoints=false omits track points. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "parameters": [
           {
             "name": "includePoints",
@@ -19023,7 +18793,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Public summary",
-        "description": "Aggregated public data for companies/users. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Aggregated public data for companies/users. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "responses": {
           "200": {
             "description": "Public summary.",
@@ -19056,7 +18826,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Companies (paginated)",
-        "description": "Lists tracked VTC companies. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Lists tracked VTC companies. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "parameters": [
           {
             "name": "page",
@@ -19141,7 +18911,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Company by ID",
-        "description": "Returns a single company. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Returns a single company. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "parameters": [
           {
             "name": "companyId",
@@ -19199,7 +18969,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Users ranking",
-        "description": "Driver ranking by accumulated km. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Driver ranking by accumulated km. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "parameters": [
           {
             "name": "limit",
@@ -19272,7 +19042,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Top users by company",
-        "description": "Top drivers grouped by company. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Top drivers grouped by company. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "parameters": [
           {
             "name": "usersLimit",
@@ -19342,7 +19112,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Popular routes",
-        "description": "Aggregated popular routes with jobs. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Aggregated popular routes with jobs. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "parameters": [
           {
             "name": "routesLimit",
@@ -19410,7 +19180,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Top km by company",
-        "description": "Accumulated kilometers ranking per company. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Accumulated kilometers ranking per company. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "responses": {
           "200": {
             "description": "Top km list.",
@@ -19446,7 +19216,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Monthly top km",
-        "description": "Monthly kilometers ranking per company. Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.",
+        "description": "Monthly kilometers ranking per company. Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.",
         "responses": {
           "200": {
             "description": "Monthly top km.",

@@ -1,6 +1,48 @@
 {
   "openapi": "3.1.0",
   "x-lang": "es",
+  "x-response-formats": [
+    {
+      "name": "JSON",
+      "mediaTypes": [
+        "application/json",
+        "text/json",
+        "text/x-json",
+        "text/javascript"
+      ],
+      "default": true
+    },
+    {
+      "name": "XML",
+      "mediaTypes": [
+        "application/xml",
+        "text/xml",
+        "application/x-xml",
+        "text/x-xml",
+        "text/xsl",
+        "text/xsl+xml"
+      ]
+    },
+    {
+      "name": "YAML",
+      "mediaTypes": [
+        "application/yaml",
+        "text/yaml",
+        "application/x-yaml",
+        "application/x-yml",
+        "text/x-yaml",
+        "text/x-yml",
+        "text/yml"
+      ]
+    },
+    {
+      "name": "Plain text",
+      "mediaTypes": [
+        "text/plain",
+        "text/*"
+      ]
+    }
+  ],
   "x-error-codes": [
     {
       "code": 400,
@@ -181,7 +223,7 @@
   "info": {
     "title": "MDCDEV API",
     "version": "2.0.0-beta",
-    "description": "API REST pública que expone datos extraídos/proxy de Discord, GitHub, Twitter/X, Toyhouse, instituciones públicas de Perú (IGP, INDECI, Bomberos, INEI, SENAMHI, BCRP, SUNAT), PeruServer Trucky y un generador de avatares.\n\n**URL base:** `https://api.mdcdev.me`\n\n**Límites de peticiones:** 50 peticiones cada 15 minutos por ruta e IP por defecto, salvo que la ruta indique lo contrario (algunas usan límites propios). Al exceder el límite se responde HTTP 429 con código 10001.\n\n**Clave de API:** la cabecera `x-api-key` omite los límites y desbloquea rutas de administración (marcadas con requisito de seguridad).\n\n**Formatos de respuesta:** JSON por defecto. Envía `Accept: application/xml` para salida XML.\n\n**Errores:** `{ \"message\": string, \"code\": number }`. Los códigos de estado HTTP también sirven como código de error; los errores de dominio usan códigos personalizados (10001 límite de peticiones, 11001 usuario de Discord no encontrado, 11004 sin banner, 12001 código de invite inválido, 12002 invite no encontrado, 13001 servidor no encontrado, 14001 aplicación no encontrada, 15001 usuario de Twitter no encontrado, 15003 error al obtener tweets, 16001 usuario de GitHub no encontrado, 17001 tweet no encontrado, 18001 repositorio no encontrado)."
+    "description": "API REST pública que agrega datos públicos de Discord, GitHub, Twitter/X, Toyhouse, instituciones públicas de Perú (IGP, INDECI, Bomberos, INEI, SENAMHI, BCRP, SUNAT), PeruServer Trucky y un generador de avatares.\n\n**URL base:** `https://api.mdcdev.me`\n\n**Límites de peticiones:** 50 peticiones cada 15 minutos por ruta e IP por defecto, salvo que la ruta indique lo contrario. Al exceder el límite se responde HTTP 429 con código 10001.\n\n**Formatos de respuesta:** se eligen con la cabecera `Accept` — JSON por defecto (`application/json`, `text/json`), XML (`application/xml`, `text/xml` y afines), YAML (`application/yaml`, `text/yaml` y afines) o texto plano (`text/plain`). Las listas Accept separadas por comas se resuelven al primer tipo soportado. Easter eggs: `text/miau` y `country/peru`. Los endpoints de imágenes y redirecciones no se ven afectados.\n\n**Errores:** `{ \"message\": string, \"code\": number }` — los códigos de estado HTTP también sirven como código de error; los errores de dominio usan códigos personalizados listados en `x-error-codes`."
   },
   "servers": [
     {
@@ -223,7 +265,7 @@
       "name": "Toyhouse",
       "x-slug": "toyhouse",
       "x-displayName": "Toyhouse",
-      "description": "Datos públicos de Toyhouse extraídos de páginas de usuarios y personajes. Requiere una cookie de sesión en el servidor."
+      "description": "Datos públicos de Toyhouse agregados a partir de páginas de usuarios y personajes."
     },
     {
       "name": "Avatar generator",
@@ -305,14 +347,6 @@
     }
   ],
   "components": {
-    "securitySchemes": {
-      "ApiKey": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "x-api-key",
-        "description": "Clave de API de administrador. Omite los límites de peticiones y desbloquea rutas de administración."
-      }
-    },
     "schemas": {
       "Error": {
         "type": "object",
@@ -572,7 +606,7 @@
                   "endpoints": {
                     "GET /users/:username": "Obtiene información de un usuario",
                     "GET /users/:username/repos": "Repositorios del usuario (paginado: ?type&sort&direction&page&per_page)",
-                    "GET /users/:username/contributions": "Calendario de contribuciones (requiere GITHUB_TOKEN, ?year=YYYY)",
+                    "GET /users/:username/contributions": "Calendario de contribuciones (?year=YYYY)",
                     "GET /repositories/:username/:repository": "Obtiene información de un repositorio",
                     "GET /repositories/:username/:repository/releases": "Releases (paginado); /releases/latest para la última",
                     "GET /repositories/:username/:repository/commits": "Commits (paginado, ?sha=rama)",
@@ -769,7 +803,6 @@
                 "example": {
                   "message": "Modulo Trucky de PeruServer",
                   "modules": {
-                    "/webhook": "Webhook interno para registrar trabajos de Trucky",
                     "/live-jobs": "Trabajos en vivo y datos geograficos cacheados",
                     "/top-km": "Top de kilometros por empresa acumulado",
                     "/top-km/monthly": "Top mensual de kilometros por empresa",
@@ -1262,7 +1295,7 @@
             }
           },
           "502": {
-            "description": "Error del origen.",
+            "description": "Error de la fuente de datos.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1294,69 +1327,6 @@
                   "type": "object"
                 },
                 "example": [
-                  {
-                    "buckets": [
-                      0,
-                      1
-                    ],
-                    "creationDate": 1662583385,
-                    "defaultConfig": {
-                      "enabled": false
-                    },
-                    "description": [
-                      "Control",
-                      "Treatment 1: Enable onboarding prompts"
-                    ],
-                    "hash": 1804122827,
-                    "id": "2022-09_guild_onboarding_admin_only",
-                    "rollout": {
-                      "overrides": [],
-                      "overridesFormatted": [
-                        {
-                          "filters": [
-                            {
-                              "features": [
-                                "GUILD_ONBOARDING_ADMIN_ONLY"
-                              ],
-                              "type": "feature"
-                            }
-                          ],
-                          "position": [
-                            {
-                              "bucket": 1,
-                              "rollouts": [
-                                {
-                                  "end": 10000,
-                                  "start": 0
-                                }
-                              ],
-                              "treatment": "Treatment 1: Enable onboarding prompts"
-                            }
-                          ]
-                        }
-                      ],
-                      "populations": [
-                        {
-                          "filters": [],
-                          "position": [
-                            {
-                              "bucket": -1,
-                              "rollouts": [
-                                {
-                                  "end": 10000,
-                                  "start": 0
-                                }
-                              ],
-                              "treatment": "None"
-                            }
-                          ]
-                        }
-                      ],
-                      "revision": 0
-                    },
-                    "title": "Guild Onboarding Admin only",
-                    "type": "guild"
-                  },
                   {
                     "buckets": [
                       0,
@@ -1520,7 +1490,7 @@
             }
           },
           "502": {
-            "description": "Error del origen.",
+            "description": "Error de la fuente de datos.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1761,7 +1731,7 @@
             }
           },
           "502": {
-            "description": "Error del origen.",
+            "description": "Error de la fuente de datos.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2739,7 +2709,7 @@
           "Discord"
         ],
         "summary": "Presencia de usuario (Lanyard)",
-        "description": "Devuelve la presencia en vivo vía api.lanyard.rest: estado, plataformas activas, estado personalizado, actividades, Spotify, kv. Cache 15 s. Límite 60 req/min. El usuario debe estar monitorizado por Lanyard (miembro del servidor de Discord de Lanyard).",
+        "description": "Devuelve la presencia en vivo vía api.lanyard.rest: estado, plataformas activas, estado personalizado, actividades, Spotify, kv. Los datos se actualizan como máximo cada 15 s. Límite 60 req/min. El usuario debe estar monitorizado por Lanyard (miembro del servidor de Discord de Lanyard).",
         "parameters": [
           {
             "name": "id",
@@ -2809,7 +2779,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Lanyard.",
+            "description": "Error de la fuente de datos de Lanyard.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3451,7 +3421,7 @@
             }
           },
           "502": {
-            "description": "Error del origen.",
+            "description": "Error de la fuente de datos.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3484,69 +3454,6 @@
                   "type": "object"
                 },
                 "example": [
-                  {
-                    "id": "2022-09_guild_onboarding_admin_only",
-                    "defaultConfig": {
-                      "enabled": false
-                    },
-                    "rollout": {
-                      "revision": 0,
-                      "populations": [
-                        {
-                          "position": [
-                            {
-                              "treatment": "None",
-                              "bucket": -1,
-                              "rollouts": [
-                                {
-                                  "start": 0,
-                                  "end": 10000
-                                }
-                              ]
-                            }
-                          ],
-                          "filters": []
-                        }
-                      ],
-                      "overrides": [],
-                      "overrides_formatted": [
-                        {
-                          "position": [
-                            {
-                              "treatment": "Treatment 1: Enable onboarding prompts",
-                              "bucket": 1,
-                              "rollouts": [
-                                {
-                                  "start": 0,
-                                  "end": 10000
-                                }
-                              ]
-                            }
-                          ],
-                          "filters": [
-                            {
-                              "type": "feature",
-                              "features": [
-                                "GUILD_ONBOARDING_ADMIN_ONLY"
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    "hash": 1804122827,
-                    "creationDate": 1662583385,
-                    "type": "guild",
-                    "title": "Guild Onboarding Admin only",
-                    "description": [
-                      "Control",
-                      "Treatment 1: Enable onboarding prompts"
-                    ],
-                    "buckets": [
-                      0,
-                      1
-                    ]
-                  },
                   {
                     "id": "2022-08_community_onboarding",
                     "defaultConfig": {
@@ -3710,7 +3617,7 @@
             }
           },
           "502": {
-            "description": "Error del origen.",
+            "description": "Error de la fuente de datos.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3952,7 +3859,7 @@
             }
           },
           "502": {
-            "description": "Error del origen.",
+            "description": "Error de la fuente de datos.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5021,7 +4928,7 @@
           "GitHub"
         ],
         "summary": "Perfil de usuario",
-        "description": "Devuelve el perfil enriquecido de un usuario de GitHub (mapeo betterGithubProfileData). Cacheado.",
+        "description": "Devuelve el perfil enriquecido de un usuario de GitHub. Los datos se actualizan periódicamente.",
         "parameters": [
           {
             "name": "username",
@@ -5157,7 +5064,7 @@
           "GitHub"
         ],
         "summary": "Seguidores del usuario",
-        "description": "Devuelve { users: [...] } con cada seguidor enriquecido a perfil completo. Cacheado.",
+        "description": "Devuelve { users: [...] } con cada seguidor enriquecido a perfil completo. Los datos se actualizan periódicamente.",
         "parameters": [
           {
             "name": "username",
@@ -5298,7 +5205,7 @@
           "GitHub"
         ],
         "summary": "Seguidos del usuario",
-        "description": "Devuelve { users: [...] } de cuentas que el usuario sigue, enriquecidas a perfiles completos. Cacheado.",
+        "description": "Devuelve { users: [...] } de cuentas que el usuario sigue, enriquecidas a perfiles completos. Los datos se actualizan periódicamente.",
         "parameters": [
           {
             "name": "username",
@@ -5439,7 +5346,7 @@
           "GitHub"
         ],
         "summary": "Repositorios del usuario (paginado)",
-        "description": "Devuelve { username, page, perPage, repositories: [...] } mapeados con betterGithubRepositoriesData. Cache 1 h.",
+        "description": "Devuelve { username, page, perPage, repositories: [...] }. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -5986,7 +5893,7 @@
           "GitHub"
         ],
         "summary": "Calendario de contribuciones",
-        "description": "Devuelve { username, year, total, days: [{ date, count, level, color }] } vía la API GraphQL de GitHub. Requiere GITHUB_TOKEN. Cache 1 h.",
+        "description": "Devuelve { username, year, total, days: [{ date, count, level, color }] } vía la API GraphQL de GitHub. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -6075,7 +5982,7 @@
             }
           },
           "503": {
-            "description": "GITHUB_TOKEN no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6097,7 +6004,7 @@
           "GitHub"
         ],
         "summary": "Gists del usuario",
-        "description": "Devuelve { gists: [...] } con objetos gist simplificados. Cacheado.",
+        "description": "Devuelve { gists: [...] } con objetos gist simplificados. Los datos se actualizan periódicamente.",
         "parameters": [
           {
             "name": "username",
@@ -6268,7 +6175,7 @@
           "GitHub"
         ],
         "summary": "Eventos públicos del usuario",
-        "description": "Devuelve { events: [...] } de actividad pública. Cacheado.",
+        "description": "Devuelve { events: [...] } de actividad pública. Los datos se actualizan periódicamente.",
         "parameters": [
           {
             "name": "username",
@@ -6529,7 +6436,7 @@
           "GitHub"
         ],
         "summary": "Organizaciones del usuario",
-        "description": "Devuelve { username, organizations: [{ id, login, avatarUrl, description, url }] }. Cache 6 h.",
+        "description": "Devuelve { username, organizations: [{ id, login, avatarUrl, description, url }] }. Los datos se actualizan como máximo cada 6 h.",
         "parameters": [
           {
             "name": "username",
@@ -6643,7 +6550,7 @@
           "GitHub"
         ],
         "summary": "Organizaciones del usuario (alias)",
-        "description": "Ruta regex legacy; forma canónica de GET /v2/github/users/{username}/orgs. Devuelve organizaciones enriquecidas { organizations: [...] }. Cache 6 h.",
+        "description": "Ruta regex legacy; forma canónica de GET /v2/github/users/{username}/orgs. Devuelve organizaciones enriquecidas { organizations: [...] }. Los datos se actualizan como máximo cada 6 h.",
         "parameters": [
           {
             "name": "username",
@@ -6757,7 +6664,7 @@
           "GitHub"
         ],
         "summary": "Repositorios marcados del usuario",
-        "description": "Devuelve { repositories: [...] } que el usuario marcó con estrella. Cacheado.",
+        "description": "Devuelve { repositories: [...] } que el usuario marcó con estrella. Los datos se actualizan periódicamente.",
         "parameters": [
           {
             "name": "username",
@@ -6998,7 +6905,7 @@
           "GitHub"
         ],
         "summary": "Repositorios observados del usuario",
-        "description": "Devuelve { repositories: [...] } que el usuario observa. Cacheado.",
+        "description": "Devuelve { repositories: [...] } que el usuario observa. Los datos se actualizan periódicamente.",
         "parameters": [
           {
             "name": "username",
@@ -7072,7 +6979,7 @@
           "GitHub"
         ],
         "summary": "Detalles del repositorio",
-        "description": "Devuelve datos del repositorio mapeados (betterGithubRepositoriesData). Cacheado.",
+        "description": "Devuelve los datos del repositorio mapeados. Los datos se actualizan periódicamente.",
         "parameters": [
           {
             "name": "username",
@@ -7656,7 +7563,7 @@
           "GitHub"
         ],
         "summary": "Última release",
-        "description": "Devuelve la última release no-prerelease { id, tagName, name, body, draft, prerelease, createdAt, publishedAt, url, author, assets }. 404 si el repo solo tiene prereleases o ninguna. Cache 1 h.",
+        "description": "Devuelve la última release no-prerelease { id, tagName, name, body, draft, prerelease, createdAt, publishedAt, url, author, assets }. 404 si el repo solo tiene prereleases o ninguna. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -7737,7 +7644,7 @@
           "GitHub"
         ],
         "summary": "Releases (paginado)",
-        "description": "Devuelve { releases: [...] } con la forma completa de release incluyendo assets y autor. Cache 1 h.",
+        "description": "Devuelve { releases: [...] } con la forma completa de release incluyendo assets y autor. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -7854,7 +7761,7 @@
           "GitHub"
         ],
         "summary": "Commits (paginado)",
-        "description": "Devuelve { commits: [{ sha, message, url, date, author: { name, login, avatarUrl } }] } — los emails de autor nunca se incluyen. Cache 1 h.",
+        "description": "Devuelve { commits: [{ sha, message, url, date, author: { name, login, avatarUrl } }] } — los emails de autor nunca se incluyen. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -7982,7 +7889,7 @@
           "GitHub"
         ],
         "summary": "Issues (paginado)",
-        "description": "Devuelve { issues: [...] } — los pull requests se excluyen. Cache 1 h.",
+        "description": "Devuelve { issues: [...] } — los pull requests se excluyen. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -8081,7 +7988,7 @@
           "GitHub"
         ],
         "summary": "Pull requests (paginado)",
-        "description": "Devuelve { pulls: [...] } con refs head/base y flag merged. Cache 1 h.",
+        "description": "Devuelve { pulls: [...] } con refs head/base y flag merged. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -8235,7 +8142,7 @@
           "GitHub"
         ],
         "summary": "README del repositorio",
-        "description": "Devuelve { name, path, url, downloadUrl, content } con el texto del README decodificado de base64. Cache 1 h.",
+        "description": "Devuelve { name, path, url, downloadUrl, content } con el texto del README decodificado de base64. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "username",
@@ -8425,7 +8332,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8481,7 +8388,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8534,7 +8441,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9588,7 +9495,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10838,7 +10745,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10898,7 +10805,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11174,7 +11081,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11449,7 +11356,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12358,7 +12265,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13222,7 +13129,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13281,7 +13188,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13579,7 +13486,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13601,7 +13508,7 @@
           "Twitter"
         ],
         "summary": "Likes del tweet (no disponible)",
-        "description": "Siempre devuelve { users: [], message } — la API de origen no expone los likes de un tweet.",
+        "description": "Siempre devuelve { users: [], message } — la fuente de datos no expone los likes de un tweet.",
         "parameters": [
           {
             "name": "id",
@@ -13678,7 +13585,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13737,7 +13644,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13806,7 +13713,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13872,7 +13779,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).",
+            "description": "Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13891,7 +13798,7 @@
           "Toyhouse"
         ],
         "summary": "Perfil de usuario con personajes, comentarios y último boletín",
-        "description": "Perfil de usuario con personajes, comentarios y último boletín. Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Perfil de usuario con personajes, comentarios y último boletín. Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -13962,7 +13869,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13972,7 +13879,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13982,7 +13889,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14004,7 +13911,7 @@
           "Toyhouse"
         ],
         "summary": "Personajes del usuario (paginado, con carpetas)",
-        "description": "Personajes del usuario (paginado, con carpetas). Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Personajes del usuario (paginado, con carpetas). Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14109,7 +14016,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14119,7 +14026,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14129,7 +14036,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14151,7 +14058,7 @@
           "Toyhouse"
         ],
         "summary": "Personajes favoritos del usuario (paginado)",
-        "description": "Personajes favoritos del usuario (paginado). Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Personajes favoritos del usuario (paginado). Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14229,7 +14136,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14239,7 +14146,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14249,7 +14156,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14271,7 +14178,7 @@
           "Toyhouse"
         ],
         "summary": "Estadísticas del usuario (pares etiqueta/valor de la página de stats)",
-        "description": "Estadísticas del usuario (pares etiqueta/valor de la página de stats). Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Estadísticas del usuario (pares etiqueta/valor de la página de stats). Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14326,7 +14233,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14336,7 +14243,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14346,7 +14253,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14368,7 +14275,7 @@
           "Toyhouse"
         ],
         "summary": "Galería de arte del usuario (paginado)",
-        "description": "Galería de arte del usuario (paginado). Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Galería de arte del usuario (paginado). Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14480,7 +14387,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14490,7 +14397,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14500,7 +14407,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14522,7 +14429,7 @@
           "Toyhouse"
         ],
         "summary": "Mundos del usuario",
-        "description": "Mundos del usuario. Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Mundos del usuario. Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14569,7 +14476,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14579,7 +14486,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14589,7 +14496,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14611,7 +14518,7 @@
           "Toyhouse"
         ],
         "summary": "Comentarios del usuario (paginado)",
-        "description": "Comentarios del usuario (paginado). Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Comentarios del usuario (paginado). Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14664,7 +14571,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14674,7 +14581,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14684,7 +14591,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14706,7 +14613,7 @@
           "Toyhouse"
         ],
         "summary": "Boletines del usuario (paginado)",
-        "description": "Boletines del usuario (paginado). Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Boletines del usuario (paginado). Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "username",
@@ -14759,7 +14666,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14769,7 +14676,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14779,7 +14686,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14801,7 +14708,7 @@
           "Toyhouse"
         ],
         "summary": "Perfil de personaje",
-        "description": "Devuelve la página del personaje: nombre, URL canónica, dueño, creador, fecha de creación, favoritos, tags, stats, campos, contenido del perfil y vista previa de galería. Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Devuelve la página del personaje: nombre, URL canónica, dueño, creador, fecha de creación, favoritos, tags, stats, campos, contenido del perfil y vista previa de galería. Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "id",
@@ -14953,7 +14860,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14963,7 +14870,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14973,7 +14880,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14995,7 +14902,7 @@
           "Toyhouse"
         ],
         "summary": "Galería del personaje (paginado)",
-        "description": "Devuelve { id, page, totalPages, images }. Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Devuelve { id, page, totalPages, images }. Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "id",
@@ -15115,7 +15022,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15125,7 +15032,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15135,7 +15042,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15157,7 +15064,7 @@
           "Toyhouse"
         ],
         "summary": "Comentarios del personaje (paginado)",
-        "description": "Devuelve { id, page, totalPages, comments }. Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).",
+        "description": "Devuelve { id, page, totalPages, comments }. Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).",
         "parameters": [
           {
             "name": "id",
@@ -15210,7 +15117,7 @@
             }
           },
           "404": {
-            "description": "Recurso no encontrado en el origen.",
+            "description": "Recurso no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15220,7 +15127,7 @@
             }
           },
           "502": {
-            "description": "Error del origen (página privada/no disponible, Cloudflare, HTML malformado).",
+            "description": "Error de la fuente de datos (página privada o no disponible).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15230,7 +15137,7 @@
             }
           },
           "503": {
-            "description": "TOYHOUSE_COOKIES no configurado.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15252,7 +15159,7 @@
           "Avatar generator"
         ],
         "summary": "Generar un avatar PNG",
-        "description": "Devuelve un avatar image/png con las iniciales/texto indicado. Las imágenes generadas se cachean 30 días. Límite: 200 req / 15 min.",
+        "description": "Devuelve un avatar image/png con las iniciales/texto indicado. Las imágenes generadas se conservan 30 días. Límite: 200 req / 15 min.",
         "parameters": [
           {
             "name": "text",
@@ -15446,7 +15353,6 @@
                     "GET /earthquakes/:code": "Obtiene detalles de un sismo específico por código",
                     "GET /earthquakes/reference/:reference": "Obtiene sismos por referencia/región",
                     "GET /earthquakes/significant": "Obtiene sismos significativos (magnitud >= 4.0)",
-                    "POST /earthquakes/update": "Actualiza manualmente los sismos (emergencia)",
                     "GET /status": "Estado de las actualizaciones automáticas"
                   },
                   "parameters": {
@@ -15628,7 +15534,7 @@
           "Peru – Bomberos"
         ],
         "summary": "Incidentes de bomberos",
-        "description": "Devuelve incidentes (por defecto: últimas 24 horas). Los datos se extraen periódicamente del feed de incidentes del CGBVP (Bomberos) a una base de datos local; un trabajo en segundo plano la actualiza. Las respuestas son snapshots de la BD, no datos en vivo del origen.",
+        "description": "Devuelve incidentes (por defecto: últimas 24 horas). Reportes de incidentes publicados por el CGBVP (Bomberos del Perú), actualizados periódicamente.",
         "parameters": [
           {
             "name": "rango",
@@ -15770,7 +15676,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15792,7 +15698,7 @@
           "Peru – Bomberos"
         ],
         "summary": "Incidentes por distrito",
-        "description": "Devuelve incidentes filtrados por nombre de distrito. Los datos se extraen periódicamente del feed de incidentes del CGBVP (Bomberos) a una base de datos local; un trabajo en segundo plano la actualiza. Las respuestas son snapshots de la BD, no datos en vivo del origen.",
+        "description": "Devuelve incidentes filtrados por nombre de distrito. Reportes de incidentes publicados por el CGBVP (Bomberos del Perú), actualizados periódicamente.",
         "parameters": [
           {
             "name": "distrito",
@@ -15913,7 +15819,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15935,7 +15841,7 @@
           "Peru – Bomberos"
         ],
         "summary": "Estado de actualización",
-        "description": "Devuelve el estado de las actualizaciones en segundo plano y estadísticas de proxies.",
+        "description": "Devuelve el estado de actualización de los datos.",
         "responses": {
           "200": {
             "description": "Objeto de estado.",
@@ -15985,7 +15891,7 @@
           "Peru – INDECI"
         ],
         "summary": "Incidentes de INDECI",
-        "description": "Devuelve incidentes de emergencia (por defecto: últimas 24 horas). Los datos se obtienen periódicamente de los feeds de emergencias de INDECI a una base de datos local; las respuestas son snapshots de la BD.",
+        "description": "Devuelve incidentes de emergencia (por defecto: últimas 24 horas). Reportes de emergencias publicados por INDECI, actualizados periódicamente.",
         "parameters": [
           {
             "name": "rango",
@@ -16243,8 +16149,8 @@
               }
             }
           },
-          "500": {
-            "description": "Base de datos no disponible.",
+          "503": {
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16266,7 +16172,7 @@
           "Peru – INDECI"
         ],
         "summary": "Incidentes por distrito",
-        "description": "Devuelve incidentes filtrados por nombre de distrito. Los datos se obtienen periódicamente de los feeds de emergencias de INDECI a una base de datos local; las respuestas son snapshots de la BD.",
+        "description": "Devuelve incidentes filtrados por nombre de distrito. Reportes de emergencias publicados por INDECI, actualizados periódicamente.",
         "parameters": [
           {
             "name": "distrito",
@@ -16437,7 +16343,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16459,7 +16365,7 @@
           "Peru – INDECI"
         ],
         "summary": "Estado de actualización",
-        "description": "Devuelve el estado de las actualizaciones en segundo plano.",
+        "description": "Devuelve el estado de actualización de los datos.",
         "responses": {
           "200": {
             "description": "Objeto de estado.",
@@ -16497,53 +16403,6 @@
         }
       }
     },
-    "/v2/peru/indeci/incidentes/deduplicate": {
-      "post": {
-        "operationId": "postPeruIndeciDeduplicate",
-        "tags": [
-          "Peru – INDECI"
-        ],
-        "summary": "Deduplicar incidentes (admin)",
-        "description": "Admin: elimina registros duplicados de INDECI de la base de datos. Requiere la cabecera x-api-key.",
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Resultado de la deduplicación.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Clave de API ausente o inválida (código 10003).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Base de datos no disponible.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v2/peru/igp/earthquakes": {
       "get": {
         "operationId": "getPeruIgpEarthquakes",
@@ -16551,7 +16410,7 @@
           "Peru – IGP"
         ],
         "summary": "Sismos recientes",
-        "description": "Devuelve sismos registrados (por defecto: últimas 24 horas). Los sismos se extraen del sitio web del IGP a una base de datos local mediante un trabajo en segundo plano; las respuestas son snapshots de la BD.",
+        "description": "Devuelve sismos registrados (por defecto: últimas 24 horas). Datos de sismos reportados por el Instituto Geofísico del Perú (IGP), actualizados periódicamente.",
         "parameters": [
           {
             "name": "rango",
@@ -16659,8 +16518,8 @@
               }
             }
           },
-          "500": {
-            "description": "Base de datos no disponible.",
+          "503": {
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16682,7 +16541,7 @@
           "Peru – IGP"
         ],
         "summary": "Último sismo",
-        "description": "Devuelve el sismo registrado más reciente. Los sismos se extraen del sitio web del IGP a una base de datos local mediante un trabajo en segundo plano; las respuestas son snapshots de la BD.",
+        "description": "Devuelve el sismo registrado más reciente. Datos de sismos reportados por el Instituto Geofísico del Perú (IGP), actualizados periódicamente.",
         "responses": {
           "200": {
             "description": "Último sismo.",
@@ -16741,7 +16600,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16763,7 +16622,7 @@
           "Peru – IGP"
         ],
         "summary": "Sismos significativos",
-        "description": "Devuelve sismos con magnitud >= magnitud_minima en las últimas 24 h. Los sismos se extraen del sitio web del IGP a una base de datos local mediante un trabajo en segundo plano; las respuestas son snapshots de la BD.",
+        "description": "Devuelve sismos con magnitud >= magnitud_minima en las últimas 24 h. Datos de sismos reportados por el Instituto Geofísico del Perú (IGP), actualizados periódicamente.",
         "parameters": [
           {
             "name": "magnitud_minima",
@@ -16796,7 +16655,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16818,7 +16677,7 @@
           "Peru – IGP"
         ],
         "summary": "Sismo por código",
-        "description": "Devuelve los detalles de un sismo específico por su código (ej. 2026-0100). Los sismos se extraen del sitio web del IGP a una base de datos local mediante un trabajo en segundo plano; las respuestas son snapshots de la BD.",
+        "description": "Devuelve los detalles de un sismo específico por su código (ej. 2026-0100). Datos de sismos reportados por el Instituto Geofísico del Perú (IGP), actualizados periódicamente.",
         "parameters": [
           {
             "name": "code",
@@ -16898,7 +16757,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16920,7 +16779,7 @@
           "Peru – IGP"
         ],
         "summary": "Sismos por referencia",
-        "description": "Devuelve sismos cercanos a un nombre de referencia/región (por defecto: últimas 72 h). Los sismos se extraen del sitio web del IGP a una base de datos local mediante un trabajo en segundo plano; las respuestas son snapshots de la BD.",
+        "description": "Devuelve sismos cercanos a un nombre de referencia/región (por defecto: últimas 72 h). Datos de sismos reportados por el Instituto Geofísico del Perú (IGP), actualizados periódicamente.",
         "parameters": [
           {
             "name": "reference",
@@ -16964,7 +16823,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16979,53 +16838,6 @@
         }
       }
     },
-    "/v2/peru/igp/earthquakes/update": {
-      "post": {
-        "operationId": "postPeruIgpEarthquakesUpdate",
-        "tags": [
-          "Peru – IGP"
-        ],
-        "summary": "Forzar actualización (admin)",
-        "description": "Admin: dispara una actualización manual de los sismos desde el IGP. Requiere la cabecera x-api-key.",
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Resultado de la actualización.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Clave de API ausente o inválida (código 10003).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Actualización fallida.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v2/peru/igp/status": {
       "get": {
         "operationId": "getPeruIgpStatus",
@@ -17033,7 +16845,7 @@
           "Peru – IGP"
         ],
         "summary": "Estado de actualización",
-        "description": "Devuelve el estado de las actualizaciones en segundo plano (última ejecución, intervalo, errores).",
+        "description": "Devuelve el estado de actualización de los datos (última ejecución, intervalo, errores).",
         "responses": {
           "200": {
             "description": "Objeto de estado.",
@@ -17074,7 +16886,7 @@
           "Peru – INEI"
         ],
         "summary": "Puntos de criminalidad",
-        "description": "Devuelve puntos de criminalidad con paginación y filtros. Los datos provienen de una base de datos local alimentada por reportes de criminalidad del INEI.",
+        "description": "Devuelve puntos de criminalidad con paginación y filtros. Estadísticas de criminalidad publicadas por el INEI, actualizadas periódicamente.",
         "parameters": [
           {
             "name": "limit",
@@ -17281,7 +17093,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17303,7 +17115,7 @@
           "Peru – INEI"
         ],
         "summary": "Estadísticas de criminalidad",
-        "description": "Devuelve conteos agregados (por tipo, departamento, etc.). Los datos provienen de una base de datos local alimentada por reportes de criminalidad del INEI.",
+        "description": "Devuelve conteos agregados (por tipo, departamento, etc.). Estadísticas de criminalidad publicadas por el INEI, actualizadas periódicamente.",
         "responses": {
           "200": {
             "description": "Objeto de estadísticas.",
@@ -17341,7 +17153,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17363,7 +17175,7 @@
           "Peru – INEI"
         ],
         "summary": "Tipos de delito",
-        "description": "Devuelve la lista de tipos de delito disponibles. Los datos provienen de una base de datos local alimentada por reportes de criminalidad del INEI.",
+        "description": "Devuelve la lista de tipos de delito disponibles. Estadísticas de criminalidad publicadas por el INEI, actualizadas periódicamente.",
         "responses": {
           "200": {
             "description": "Lista de tipos.",
@@ -17394,7 +17206,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17416,7 +17228,7 @@
           "Peru – INEI"
         ],
         "summary": "Datos de mapa de calor",
-        "description": "Devuelve ternas lat/lon/intensidad para mapas de calor. Los datos provienen de una base de datos local alimentada por reportes de criminalidad del INEI.",
+        "description": "Devuelve ternas lat/lon/intensidad para mapas de calor. Estadísticas de criminalidad publicadas por el INEI, actualizadas periódicamente.",
         "parameters": [
           {
             "name": "dept_code",
@@ -17497,7 +17309,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17519,7 +17331,7 @@
           "Peru – INEI"
         ],
         "summary": "Crimen por ubicación",
-        "description": "Devuelve crímenes filtrados por códigos ubigeo. Los datos provienen de una base de datos local alimentada por reportes de criminalidad del INEI.",
+        "description": "Devuelve crímenes filtrados por códigos ubigeo. Estadísticas de criminalidad publicadas por el INEI, actualizadas periódicamente.",
         "parameters": [
           {
             "name": "dept_code",
@@ -17652,7 +17464,7 @@
             }
           },
           "500": {
-            "description": "Base de datos no disponible.",
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17674,7 +17486,7 @@
           "Peru – Cameras"
         ],
         "summary": "Lista de cámaras públicas",
-        "description": "Devuelve la lista curada de cámaras públicas de tráfico/seguridad en Perú con metadatos (ubicación, distrito, tipo de stream). Un trabajo en segundo plano actualiza el estado operativo.",
+        "description": "Devuelve la lista curada de cámaras públicas de tráfico/seguridad en Perú con metadatos (ubicación, distrito, tipo de stream). El estado operativo se actualiza periódicamente.",
         "responses": {
           "200": {
             "description": "Lista de cámaras.",
@@ -17745,7 +17557,7 @@
         "tags": [
           "Peru – Cameras"
         ],
-        "summary": "Proxy de stream HLS de la cámara",
+        "summary": "Stream HLS de la cámara",
         "description": "Proxea la playlist HLS de la cámara (application/vnd.apple.mpegurl). `{id}` es el id numérico de cámara de GET /v2/peru/cameras.",
         "parameters": [
           {
@@ -17781,7 +17593,7 @@
             }
           },
           "502": {
-            "description": "Error del stream de origen.",
+            "description": "Error de la fuente del stream.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17800,7 +17612,7 @@
           "Peru – BCRP"
         ],
         "summary": "Tipo de cambio USD (SBS)",
-        "description": "Devuelve el tipo de cambio USD del sistema bancario (compra/venta) de las series oficiales BCRP PD04639PD/PD04640PD. Sin parámetros, devuelve la última fecha con ambos valores de los últimos 15 días; con ?from&to, devuelve las tasas diarias del rango. Cache 1 h.",
+        "description": "Devuelve el tipo de cambio USD del sistema bancario (compra/venta) de las series oficiales BCRP PD04639PD/PD04640PD. Sin parámetros, devuelve la última fecha con ambos valores de los últimos 15 días; con ?from&to, devuelve las tasas diarias del rango. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "from",
@@ -17851,7 +17663,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream BCRP.",
+            "description": "Error de la fuente de datos BCRP.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17873,7 +17685,7 @@
           "Peru – BCRP"
         ],
         "summary": "Serie de datos BCRP",
-        "description": "Devuelve una serie de BCRPData { code, title, name, data: [{ period, label, value }] } — periodos normalizados a ISO (YYYY-MM-DD/YYYY-MM/YYYY-Qn/YYYY), los valores `n.d.` se convierten en null. Cache 1 h.",
+        "description": "Devuelve una serie de BCRPData { code, title, name, data: [{ period, label, value }] } — periodos normalizados a ISO (YYYY-MM-DD/YYYY-MM/YYYY-Qn/YYYY), los valores `n.d.` se convierten en null. Los datos se actualizan como máximo cada 1 h.",
         "parameters": [
           {
             "name": "code",
@@ -17958,7 +17770,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream BCRP.",
+            "description": "Error de la fuente de datos BCRP.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18088,7 +17900,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "Todos los departamentos",
-        "description": "Devuelve { departamentos: [{ code, name }] }. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos; generado por scripts/build-ubigeo.js desde un dataset de equivalencia INEI/RENIEC con licencia MIT). Sin llamadas al origen.",
+        "description": "Devuelve { departamentos: [{ code, name }] }. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos), derivado de un dataset de equivalencia INEI/RENIEC con licencia MIT.",
         "responses": {
           "200": {
             "description": "Lista de departamentos.",
@@ -18129,7 +17941,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "Provincias de un departamento",
-        "description": "Devuelve { departamento, provincias } para un código de departamento de 2 dígitos. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos; generado por scripts/build-ubigeo.js desde un dataset de equivalencia INEI/RENIEC con licencia MIT). Sin llamadas al origen.",
+        "description": "Devuelve { departamento, provincias } para un código de departamento de 2 dígitos. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos), derivado de un dataset de equivalencia INEI/RENIEC con licencia MIT.",
         "parameters": [
           {
             "name": "code",
@@ -18209,7 +18021,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "Distritos de una provincia",
-        "description": "Devuelve { provincia, distritos } para un código de provincia de 4 dígitos. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos; generado por scripts/build-ubigeo.js desde un dataset de equivalencia INEI/RENIEC con licencia MIT). Sin llamadas al origen.",
+        "description": "Devuelve { provincia, distritos } para un código de provincia de 4 dígitos. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos), derivado de un dataset de equivalencia INEI/RENIEC con licencia MIT.",
         "parameters": [
           {
             "name": "code",
@@ -18293,7 +18105,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "Búsqueda por nombre",
-        "description": "Búsqueda por subcadena insensible a mayúsculas/acentos en todos los niveles; devuelve { query, results: [{ code, name, type, path }] } con máx. 50 resultados. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos; generado por scripts/build-ubigeo.js desde un dataset de equivalencia INEI/RENIEC con licencia MIT). Sin llamadas al origen.",
+        "description": "Búsqueda por subcadena insensible a mayúsculas/acentos en todos los niveles; devuelve { query, results: [{ code, name, type, path }] } con máx. 50 resultados. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos), derivado de un dataset de equivalencia INEI/RENIEC con licencia MIT.",
         "parameters": [
           {
             "name": "q",
@@ -18363,7 +18175,7 @@
           "Peru – Ubigeo"
         ],
         "summary": "Entidad por código ubigeo",
-        "description": "Resuelve un código INEI de 2/4/6 dígitos a su entidad { code, name, type, departamento, provincia } incluyendo padres. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos; generado por scripts/build-ubigeo.js desde un dataset de equivalencia INEI/RENIEC con licencia MIT). Sin llamadas al origen.",
+        "description": "Resuelve un código INEI de 2/4/6 dígitos a su entidad { code, name, type, departamento, provincia } incluyendo padres. Dataset INEI de ubigeo incluido (25 departamentos, 196 provincias, 1892 distritos), derivado de un dataset de equivalencia INEI/RENIEC con licencia MIT.",
         "parameters": [
           {
             "name": "code",
@@ -18433,7 +18245,7 @@
           "Peru – SENAMHI"
         ],
         "summary": "Avisos meteorológicos activos",
-        "description": "Devuelve { avisos: [{ id, number, title, level, type, issuedAt, validFrom, validTo, departamentos, url }] } de avisos vigentes/emitidos (niveles: amarillo/naranja/rojo/nivel 1). Extraído de las páginas renderizadas de senamhi.gob.pe; cache 30 min.",
+        "description": "Devuelve { avisos: [{ id, number, title, level, type, issuedAt, validFrom, validTo, departamentos, url }] } de avisos vigentes/emitidos (niveles: amarillo/naranja/rojo/nivel 1). Avisos meteorológicos y pronósticos públicos publicados por SENAMHI (senamhi.gob.pe); los datos se actualizan como máximo cada 30 min.",
         "responses": {
           "200": {
             "description": "Lista de avisos.",
@@ -18498,7 +18310,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream SENAMHI o página no interpretable.",
+            "description": "Datos de SENAMHI no disponibles temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18520,7 +18332,7 @@
           "Peru – SENAMHI"
         ],
         "summary": "Departamentos válidos para pronóstico",
-        "description": "Devuelve { departamentos: [{ slug, label, city }] } aceptados por /pronostico/{departamento}. Extraído de las páginas renderizadas de senamhi.gob.pe; cache 30 min.",
+        "description": "Devuelve { departamentos: [{ slug, label, city }] } aceptados por /pronostico/{departamento}. Avisos meteorológicos y pronósticos públicos publicados por SENAMHI (senamhi.gob.pe); los datos se actualizan como máximo cada 30 min.",
         "responses": {
           "200": {
             "description": "Lista de departamentos.",
@@ -18564,7 +18376,7 @@
           "Peru – SENAMHI"
         ],
         "summary": "Pronóstico de 5 días por departamento",
-        "description": "Devuelve { departamento, city, days: [{ date, label, min, max, description }] } de la ciudad capital del departamento (ej. lima, cusco — Callao se incluye en lima). Extraído de las páginas renderizadas de senamhi.gob.pe; cache 30 min.",
+        "description": "Devuelve { departamento, city, days: [{ date, label, min, max, description }] } de la ciudad capital del departamento (ej. lima, cusco — Callao se incluye en lima). Avisos meteorológicos y pronósticos públicos publicados por SENAMHI (senamhi.gob.pe); los datos se actualizan como máximo cada 30 min.",
         "parameters": [
           {
             "name": "departamento",
@@ -18625,7 +18437,7 @@
             }
           },
           "502": {
-            "description": "Error del upstream SENAMHI o página no interpretable.",
+            "description": "Datos de SENAMHI no disponibles temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18647,7 +18459,7 @@
           "SUNAT"
         ],
         "summary": "Consulta de RUC",
-        "description": "Devuelve datos del contribuyente para un RUC peruano extraídos del padrón de SUNAT. **Actualmente degradado:** SUNAT protege su sitio con Cloudflare y el scraper es bloqueado, por lo que la ruta suele responder 502.",
+        "description": "Devuelve datos del contribuyente para un RUC peruano del padrón de SUNAT. Este endpoint puede no estar disponible temporalmente.",
         "parameters": [
           {
             "name": "ruc",
@@ -18689,8 +18501,8 @@
               }
             }
           },
-          "502": {
-            "description": "SUNAT bloqueado/inalcanzable (Cloudflare).",
+          "503": {
+            "description": "Servicio no disponible temporalmente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18733,48 +18545,6 @@
         }
       }
     },
-    "/v2/peruserver/trucky/webhook": {
-      "post": {
-        "operationId": "postTruckyWebhook",
-        "tags": [
-          "PeruServer Trucky"
-        ],
-        "summary": "Webhook de ingesta de trabajos",
-        "description": "Recibe payloads de trabajos de Trucky. Si TRUCKY_WEBHOOK_SECRET está configurado, la cabecera `x-webhook-secret` (o `?secret=`) debe coincidir.",
-        "responses": {
-          "200": {
-            "description": "Resultado de la ingesta.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Secreto de webhook ausente/inválido.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error de almacenamiento.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v2/peruserver/trucky/live-jobs": {
       "get": {
         "operationId": "getTruckyLiveJobs",
@@ -18782,7 +18552,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Snapshot de trabajos en vivo",
-        "description": "Devuelve { ok, jobs: [...] } de los trabajos en vivo rastreados. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Devuelve { ok, jobs: [...] } de los trabajos en vivo rastreados. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "responses": {
           "200": {
             "description": "Trabajos en vivo.",
@@ -18835,7 +18605,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Resumen de trabajos en vivo",
-        "description": "Estadísticas agregadas de los trabajos en vivo. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Estadísticas agregadas de los trabajos en vivo. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "responses": {
           "200": {
             "description": "Objeto de resumen.",
@@ -18873,7 +18643,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Trabajos en vivo (filtrados)",
-        "description": "Trabajos en vivo con filtrado por query. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Trabajos en vivo con filtrado por query. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "responses": {
           "200": {
             "description": "Trabajos filtrados.",
@@ -18945,7 +18715,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Datos geográficos de trabajos en vivo",
-        "description": "Datos geográficos de los trabajos en vivo; ?includePoints=false omite los puntos de recorrido. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Datos geográficos de los trabajos en vivo; ?includePoints=false omite los puntos de recorrido. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "parameters": [
           {
             "name": "includePoints",
@@ -19023,7 +18793,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Resumen público",
-        "description": "Datos públicos agregados de empresas/usuarios. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Datos públicos agregados de empresas/usuarios. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "responses": {
           "200": {
             "description": "Resumen público.",
@@ -19056,7 +18826,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Empresas (paginado)",
-        "description": "Lista las empresas VTC rastreadas. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Lista las empresas VTC rastreadas. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "parameters": [
           {
             "name": "page",
@@ -19141,7 +18911,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Empresa por ID",
-        "description": "Devuelve una empresa. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Devuelve una empresa. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "parameters": [
           {
             "name": "companyId",
@@ -19199,7 +18969,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Ranking de usuarios",
-        "description": "Ranking de conductores por km acumulados. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Ranking de conductores por km acumulados. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "parameters": [
           {
             "name": "limit",
@@ -19272,7 +19042,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Top de usuarios por empresa",
-        "description": "Top de conductores agrupados por empresa. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Top de conductores agrupados por empresa. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "parameters": [
           {
             "name": "usersLimit",
@@ -19342,7 +19112,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Rutas populares",
-        "description": "Rutas populares agregadas con trabajos. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Rutas populares agregadas con trabajos. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "parameters": [
           {
             "name": "routesLimit",
@@ -19410,7 +19180,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Top de km por empresa",
-        "description": "Ranking de kilómetros acumulados por empresa. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Ranking de kilómetros acumulados por empresa. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "responses": {
           "200": {
             "description": "Lista de top km.",
@@ -19446,7 +19216,7 @@
           "PeruServer Trucky"
         ],
         "summary": "Top mensual de km",
-        "description": "Ranking mensual de kilómetros por empresa. Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.",
+        "description": "Ranking mensual de kilómetros por empresa. Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.",
         "responses": {
           "200": {
             "description": "Top mensual de km.",

@@ -206,7 +206,6 @@ img { max-width: 100%; }
   white-space: nowrap;
 }
 .badge-depr { border-color: var(--post); color: var(--post); }
-.badge-admin { border-color: var(--muted); color: var(--muted); }
 .status-chip { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
 .status-ok { color: var(--ok); }
 .status-err { color: var(--err); }
@@ -232,6 +231,14 @@ img { max-width: 100%; }
   padding: 0.45rem 0.75rem; cursor: pointer;
 }
 .tab-btn.active { color: var(--accent); }
+.fmt-row { display: flex; gap: 0.35rem; padding: 0.5rem 0.75rem 0; flex-wrap: wrap; }
+.tryit .fmt-row { padding: 0 0 0.5rem; }
+.fmt-btn {
+  font-family: var(--mono); font-size: 0.68rem; background: none; border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--muted); padding: 0.15rem 0.5rem; cursor: pointer; text-transform: uppercase;
+}
+.fmt-btn.active { border-color: var(--accent); color: var(--accent); }
+.fmt-btn:hover { color: var(--text); }
 .tryit input {
   width: 100%; background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius);
   color: var(--text); font-family: var(--mono); font-size: 0.75rem; padding: 0.35rem 0.5rem; margin-bottom: 0.4rem;

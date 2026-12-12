@@ -17,6 +17,7 @@ Pages fetch `https://api.mdcdev.me/openapi.json?lang=en|es` at build/ISR time (`
 
 ```bash
 npm run sync-spec   # regenerate snapshots (prefers ../api.mdcdev.me checkout, else live fetch)
+SPEC_SOURCE=snapshot npm run build   # build from the snapshots only (preview spec changes before the API is deployed)
 ```
 
 ## Deploy

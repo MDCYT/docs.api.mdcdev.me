@@ -1,6 +1,6 @@
 import type { Parameter, ApiResponse } from '../lib/types';
 import type { OpEntry } from '../lib/spec';
-import { responseExample, isAdmin } from '../lib/spec';
+import { responseExample } from '../lib/spec';
 import { renderMarkdown } from '../lib/markdown';
 import type { Dict } from '../i18n';
 import { JsonBlock } from './JsonBlock';
@@ -38,7 +38,6 @@ export function OperationSection({ entry, dict, lang }: { entry: OpEntry; dict: 
   const example = responseExample(op);
   const exampleStr = example === undefined ? null : JSON.stringify(example, null, 2);
   const long = (exampleStr?.length ?? 0) > 1200;
-  const admin = isAdmin(op);
   const params = op.parameters ?? [];
 
   return (
@@ -47,7 +46,6 @@ export function OperationSection({ entry, dict, lang }: { entry: OpEntry; dict: 
         <span className={`method method-${method}`}>{method.toUpperCase()}</span>
         <PathText path={path} />
         {op.deprecated && <span className="badge badge-depr">{dict.deprecated}</span>}
-        {admin && <span className="badge badge-admin">{dict.adminOnly}</span>}
       </div>
       <div className="op-cols">
         <div>
@@ -96,7 +94,7 @@ export function OperationSection({ entry, dict, lang }: { entry: OpEntry; dict: 
             <JsonBlock title={dict.response} json={exampleStr} collapsed={long} dict={dict} />
           )}
           {method === 'get' && (
-            <TryIt path={path} sample={op['x-sample']?.path} params={params} admin={admin} dict={dict} lang={lang} />
+            <TryIt path={path} sample={op['x-sample']?.path} params={params} dict={dict} lang={lang} />
           )}
         </div>
       </div>
