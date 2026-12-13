@@ -85,7 +85,7 @@ export const NAV_GROUPS: { label: string; slugs: string[] }[] = [
   { label: 'Toyhouse', slugs: ['toyhouse'] },
   {
     label: 'Perú',
-    slugs: ['peru', 'peru-igp', 'peru-indeci', 'peru-bomberos', 'peru-inei', 'peru-cameras', 'peru-bcrp', 'peru-holidays', 'peru-ubigeo', 'peru-senamhi'],
+    slugs: ['peru', 'peru-igp', 'peru-indeci', 'peru-bomberos', 'peru-inei', 'peru-cameras', 'peru-bcrp', 'peru-holidays', 'peru-ubigeo', 'peru-senamhi', 'peru-mtc'],
   },
   { label: 'SUNAT', slugs: ['sunat'] },
   { label: 'PeruServer Trucky', slugs: ['peruserver-trucky'] },

@@ -29,7 +29,14 @@ export default async function LangLayout({ children, params }: {
     tag: tag['x-displayName'],
   }));
 
-  const navGroups: NavGroupData[] = NAV_GROUPS.map((g) => ({
+  // Services not listed in NAV_GROUPS still show up, each as its own group before Meta
+  const grouped = new Set(NAV_GROUPS.flatMap((g) => g.slugs));
+  const extraGroups = spec.tags
+    .filter((t) => !grouped.has(t['x-slug']))
+    .map((t) => ({ label: t['x-displayName'] ?? t.name, slugs: [t['x-slug']] }));
+  const groups = [...NAV_GROUPS.slice(0, -1), ...extraGroups, ...NAV_GROUPS.slice(-1)];
+
+  const navGroups: NavGroupData[] = groups.map((g) => ({
     label: g.label,
     tags: g.slugs
       .map((s) => spec.tags.find((t) => t['x-slug'] === s))

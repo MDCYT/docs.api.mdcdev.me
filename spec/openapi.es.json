@@ -218,6 +218,16 @@
       "code": 18001,
       "status": 404,
       "message": "Repository not found"
+    },
+    {
+      "code": 19001,
+      "status": 400,
+      "message": "Captcha session not found or expired"
+    },
+    {
+      "code": 19002,
+      "status": 400,
+      "message": "Invalid captcha"
     }
   ],
   "info": {
@@ -332,6 +342,12 @@
       "x-slug": "peru-senamhi",
       "x-displayName": "Perú – SENAMHI",
       "description": "Avisos meteorológicos y pronósticos del SENAMHI."
+    },
+    {
+      "name": "Peru – MTC",
+      "x-slug": "peru-mtc",
+      "x-displayName": "Perú – MTC",
+      "description": "Certificados de inspección técnica vehicular (CITV) y centros de inspección autorizados del Ministerio de Transportes y Comunicaciones (MTC)."
     },
     {
       "name": "SUNAT",
@@ -18449,6 +18465,318 @@
         },
         "x-sample": {
           "path": "/v2/peru/senamhi/pronostico/lima"
+        }
+      }
+    },
+    "/v2/peru/mtc/citv/captcha": {
+      "get": {
+        "operationId": "getPeruMtcCitvCaptcha",
+        "tags": [
+          "Peru – MTC"
+        ],
+        "summary": "Iniciar una consulta CITV (imagen captcha)",
+        "description": "Datos del Ministerio de Transportes y Comunicaciones (MTC) de Perú. Paso 1 de una consulta de certificado: devuelve una imagen captcha (data URI JPEG) y un `sessionId`. Muestra `image` a tu usuario final — debe leer el código — y envía su respuesta con el `sessionId` a `/citv/placa/{placa}` o `/citv/certificado/{numero}` dentro de 5 minutos. Las sesiones son de un solo uso: solicita un captcha nuevo después de cada consulta, haya funcionado o no.",
+        "responses": {
+          "200": {
+            "description": "`{ sessionId, image: \"data:image/jpeg;base64,…\", expiresIn: 300 }`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "expiresIn": 300,
+                  "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAjANIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDx…",
+                  "sessionId": "5d162984-0abc-4df1-af4a-8ab412fac14b"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error de la fuente de datos del MTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-sample": {
+          "path": "/v2/peru/mtc/citv/captcha"
+        }
+      }
+    },
+    "/v2/peru/mtc/citv/placa/{placa}": {
+      "get": {
+        "operationId": "getPeruMtcCitvPlaca",
+        "tags": [
+          "Peru – MTC"
+        ],
+        "summary": "Certificados CITV por placa",
+        "description": "Consulta los certificados de inspección técnica vehicular (CITV) registrados para una placa peruana. Consultar un certificado es un flujo de 2 pasos. Paso 1: llama a `GET /citv/captcha` y muestra la imagen devuelta a tu usuario final — debe leer el código de la imagen. Paso 2: llama a este endpoint con la respuesta del usuario y el `sessionId` del paso 1, dentro de 5 minutos. Las sesiones son de un solo uso: solicita un captcha nuevo después de cada consulta, haya funcionado o no.",
+        "parameters": [
+          {
+            "name": "placa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{5,10}$"
+            },
+            "description": "Placa vehicular, ej. `ABC123` (sin distinción de mayúsculas; guiones y espacios se ignoran)."
+          },
+          {
+            "name": "session",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Id de sesión devuelto por `GET /citv/captcha` (expira en 5 minutos, de un solo uso)."
+          },
+          {
+            "name": "captcha",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{4,6}$"
+            },
+            "description": "El código que tu usuario final leyó en la imagen captcha."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificados del vehículo (más reciente primero): `{ query: { type, value }, certificates: [{ company, address, plate, certificateNumber, validFrom, validTo (ISO YYYY-MM-DD), result, status, scope, serviceType, observations, documentType }] }`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Respuesta captcha incorrecta (código 19002). La sesión se consumió; solicita un captcha nuevo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontraron certificados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error de la fuente de datos del MTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/peru/mtc/citv/certificado/{numero}": {
+      "get": {
+        "operationId": "getPeruMtcCitvCertificado",
+        "tags": [
+          "Peru – MTC"
+        ],
+        "summary": "Certificados CITV por número de certificado",
+        "description": "Consulta certificados de inspección técnica vehicular (CITV) por número de certificado. Consultar un certificado es un flujo de 2 pasos. Paso 1: llama a `GET /citv/captcha` y muestra la imagen devuelta a tu usuario final — debe leer el código de la imagen. Paso 2: llama a este endpoint con la respuesta del usuario y el `sessionId` del paso 1, dentro de 5 minutos. Las sesiones son de un solo uso: solicita un captcha nuevo después de cada consulta, haya funcionado o no.",
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9-]{5,40}$"
+            },
+            "description": "Número de certificado (letras, dígitos, guiones)."
+          },
+          {
+            "name": "session",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Id de sesión devuelto por `GET /citv/captcha` (expira en 5 minutos, de un solo uso)."
+          },
+          {
+            "name": "captcha",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{4,6}$"
+            },
+            "description": "El código que tu usuario final leyó en la imagen captcha."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificados del vehículo (más reciente primero): `{ query: { type, value }, certificates: [{ company, address, plate, certificateNumber, validFrom, validTo (ISO YYYY-MM-DD), result, status, scope, serviceType, observations, documentType }] }`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Respuesta captcha incorrecta (código 19002). La sesión se consumió; solicita un captcha nuevo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontraron certificados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error de la fuente de datos del MTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/peru/mtc/citv/centros": {
+      "get": {
+        "operationId": "getPeruMtcCitvCentros",
+        "tags": [
+          "Peru – MTC"
+        ],
+        "summary": "Centros de inspección autorizados",
+        "description": "Datos del Ministerio de Transportes y Comunicaciones (MTC) de Perú. Lista los centros de inspección técnica vehicular (CITV) autorizados. Filtros opcionales: `departamento` acepta un código de ubigeo INEI (01–25) o el nombre del departamento; `provincia` y `distrito` aceptan nombres y requieren el nivel anterior. Los datos se actualizan como máximo cada 24 h.",
+        "parameters": [
+          {
+            "name": "departamento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Código de ubigeo INEI (01–25) o nombre del departamento, ej. `15` o `Lima`."
+          },
+          {
+            "name": "provincia",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nombre de la provincia, ej. `Barranca`. Requiere `departamento`."
+          },
+          {
+            "name": "distrito",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nombre del distrito, ej. `Miraflores`. Requiere `provincia`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ total, centros: [{ name, address, schedule, departamento, provincia, distrito, phones, resolution: { number, date }, operationStart: { document, date }, lines: { number, type, total }, sanctionUit }] }`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "centros": [
+                    {
+                      "address": "ASENT. JUNA PABLO II MZ 90 LT.10",
+                      "departamento": "LIMA",
+                      "distrito": "LOS OLIVOS",
+                      "lines": {
+                        "number": "1",
+                        "total": null,
+                        "type": "MENOR (1)"
+                      },
+                      "name": "VERITECK E.I.R.L.",
+                      "operationStart": {
+                        "date": "2026-11-18",
+                        "document": "R.D.N° 0663-2026-MTC/17.03"
+                      },
+                      "phones": [
+                        "984984063"
+                      ],
+                      "provincia": "LIMA",
+                      "resolution": {
+                        "date": "2026-11-18",
+                        "number": "0663-2026-MTC/17.03"
+                      },
+                      "sanctionUit": null,
+                      "schedule": "LU: 08:00-19:00  DO: 08:00-19:00  SA: 08:00-19:00  VI: 08:00-19:00  JU: 08:00-19:00  MI: 08:00-19:00  MA: 08:00-19:00"
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Departamento/provincia/distrito desconocido, o falta el filtro padre.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error de la fuente de datos del MTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-sample": {
+          "path": "/v2/peru/mtc/citv/centros?departamento=15&provincia=Lima&distrito=Los Olivos"
         }
       }
     },
